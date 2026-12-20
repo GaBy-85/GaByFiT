@@ -1,1174 +1,836 @@
-const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const DAYS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
-const MEALS = ["Desayuno", "Almuerzo", "Comida", "Merienda", "Cena"];
+// GaByFiT v5 - Core App State & Modules
+const STORAGE_KEY = 'gabyfit_v5_data';
 
-const MEAL_SCHEDULES = {
-  normal: {
-    Desayuno: { title: "Desayuno", time: "08:00 - 08:30" },
-    Almuerzo: { title: "Almuerzo", time: "11:00" },
-    Comida:   { title: "Comida",   time: "14:00" },
-    Merienda: { title: "Merienda", time: "17:30 - 19:00" },
-    Cena:     { title: "Cena",     time: "21:30" }
+const DEFAULT_STATE = {
+  profile: {
+    name: 'Gabriel Gómez Serna',
+    badge: '03120-A24',
+    height: 189,
+    weight: 101.4,
+    kcalTarget: 1950,
+    proteinTarget: 190,
+    carbsTarget: 170,
+    fatTarget: 55
   },
-  night: {
-    Desayuno: { title: "Al despertar",              time: "13:00" },
-    Almuerzo: { title: "Comida principal",          time: "16:30" },
-    Comida:   { title: "Cena antes del turno",      time: "21:00" },
-    Merienda: { title: "En el turno (Opcional)",    time: "01:00 - 03:00" },
-    Cena:     { title: "Final del turno (Opcional)",time: "06:00" }
+  shiftConfig: {
+    // Ciclo 7/7: fecha de inicio de bloque de 7 días de trabajo
+    cycleStart: '2026-12-14',
+    defaultShift: 'Mañana (06:00-14:00)',
+    overrides: {}
+  },
+  foods: [
+    { id: 'f1', name: 'Claras de huevo Mercadona (100g)', kcal: 50, p: 11, c: 0.7, g: 0.2, unit: '100g' },
+    { id: 'f2', name: 'Copos de avena (50g)', kcal: 186, p: 6.5, c: 30, g: 3.5, unit: '50g' },
+    { id: 'f3', name: 'Aros de avena con chocolate Mercadona (40g)', kcal: 158, p: 3.6, c: 28, g: 3.2, unit: '40g' },
+    { id: 'f4', name: 'Pan 100% integral Mercadona (2 rebanadas / 58g)', kcal: 142, p: 6.2, c: 24, g: 1.8, unit: '58g' },
+    { id: 'f5', name: 'Pechuga de pollo plancha (200g)', kcal: 220, p: 46, c: 0, g: 3.6, unit: '200g' },
+    { id: 'f6', name: 'Dorada al horno / plancha (200g)', kcal: 192, p: 39.6, c: 0, g: 3.8, unit: '200g' },
+    { id: 'f7', name: 'Lubina al horno / plancha (200g)', kcal: 196, p: 38.4, c: 0, g: 4.4, unit: '200g' },
+    { id: 'f8', name: 'Ternera magra guisada (200g)', kcal: 264, p: 42, c: 2, g: 9, unit: '200g' },
+    { id: 'f9', name: 'Pasta 100% integral cocida (150g)', kcal: 185, p: 7.5, c: 36, g: 1.2, unit: '150g' },
+    { id: 'f10', name: 'Whey Protein Prozis (1 cazo / 30g)', kcal: 118, p: 24, c: 1.8, g: 1.5, unit: '30g' },
+    { id: 'f11', name: 'Café con leche semidesnatada (200ml)', kcal: 92, p: 6.4, c: 9.6, g: 3.1, unit: '200ml' }
+  ],
+  dailyLog: {
+    date: new Date().toISOString().slice(0, 10),
+    items: [
+      { foodId: 'f2', qty: 1 },
+      { foodId: 'f1', qty: 2 },
+      { foodId: 'f11', qty: 1 }
+    ]
+  },
+  workouts: [
+    {
+      id: 'w1',
+      day: 'Día 1 · Pierna (Fuerza/Hipertrofia)',
+      exercises: [
+        { name: 'Hack Squat / V-Squat', sets: '4x8-10', weight: '110 kg', rest: 120 },
+        { name: 'Belt Squat', sets: '3x10-12', weight: '90 kg', rest: 90 },
+        { name: 'Curl femoral tumbado', sets: '3x12', weight: '45 kg', rest: 75 },
+        { name: 'Extensión de cuádriceps', sets: '3x12-15', weight: '55 kg', rest: 75 },
+        { name: 'Gemelo de pie en máquina', sets: '4x15', weight: '70 kg', rest: 60 }
+      ]
+    },
+    {
+      id: 'w2',
+      day: 'Día 2 · Pecho y Tríceps',
+      exercises: [
+        { name: 'Press inclinado en máquina de placas', sets: '4x8-10', weight: '80 kg', rest: 90 },
+        { name: 'Press banca plano con mancuernas', sets: '3x10', weight: '32 kg', rest: 90 },
+        { name: 'Aperturas en polea / Contractora', sets: '3x12-15', weight: '35 kg', rest: 60 },
+        { name: 'Extensión tríceps polea alta cuerda', sets: '3x12', weight: '25 kg', rest: 60 },
+        { name: 'Press francés barra Z', sets: '3x10-12', weight: '30 kg', rest: 75 }
+      ]
+    },
+    {
+      id: 'w3',
+      day: 'Día 3 · Espalda y Bíceps',
+      exercises: [
+        { name: 'Jalón al pecho agarre neutro', sets: '4x10', weight: '65 kg', rest: 90 },
+        { name: 'Remo sentado en polea baja', sets: '4x10-12', weight: '60 kg', rest: 90 },
+        { name: 'Remo unilateral en máquina', sets: '3x10', weight: '40 kg', rest: 75 },
+        { name: 'Curl bíceps barra Z', sets: '3x10-12', weight: '30 kg', rest: 60 },
+        { name: 'Curl martillo con mancuernas', sets: '3x12', weight: '16 kg', rest: 60 }
+      ]
+    },
+    {
+      id: 'w4',
+      day: 'Día 4 · Hombro y Core',
+      exercises: [
+        { name: 'Press militar en multipower / máquina', sets: '4x8-10', weight: '55 kg', rest: 90 },
+        { name: 'Elevaciones laterales con mancuernas', sets: '4x12-15', weight: '12 kg', rest: 60 },
+        { name: 'Pájaros en máquina (deltoide posterior)', sets: '3x15', weight: '35 kg', rest: 60 },
+        { name: 'Encogimientos abdominales polea alta', sets: '4x15', weight: '40 kg', rest: 60 }
+      ]
+    }
+  ],
+  shopping: [
+    { id: 's1', name: 'Claras de huevo pasteurizadas (botella 1L)', cat: 'Mercadona', done: false },
+    { id: 's2', name: 'Pan de molde 100% integral', cat: 'Mercadona', done: false },
+    { id: 's3', name: 'Aros de avena con chocolate', cat: 'Mercadona', done: false },
+    { id: 's4', name: 'Lomos de dorada / lubina limpios', cat: 'Pescadería', done: false },
+    { id: 's5', name: 'Pechuga de pollo entera', cat: 'Carnicería', done: true }
+  ],
+  economy: {
+    accounts: [
+      { id: 'a1', name: 'Openbank Cuenta Remunerada (...3097)', balance: 13000.00, type: 'Ahorro' },
+      { id: 'a2', name: 'BBVA Cuenta Principal', balance: 519.42, type: 'Corriente' },
+      { id: 'a3', name: 'Openbank Cuenta Corriente (...2459)', balance: 6.41, type: 'Corriente' },
+      { id: 'a4', name: 'BBVA Cuenta Conjunta (400€/mes comunes)', balance: 20.04, type: 'Conjunta' },
+      { id: 'a5', name: 'BBVA Plan de Previsión / Pensiones', balance: 983.26, type: 'Inversión' }
+    ],
+    loans: [
+      { id: 'l1', name: 'Préstamo Tesla Model 3 (-0902)', pending: 23192.39, quota: 499.95, tin: 4.45, end: '2031-02' },
+      { id: 'l2', name: 'Préstamo Personal BBVA (-1787)', pending: 2264.52, quota: 257.10, tin: 5.20, end: '2027-08' }
+    ],
+    installments: [
+      { id: 'i1', entity: 'Cofidis (...0501)', item: 'Televisión', quota: 37.46, pending: 112.34, remaining: 3, end: '2027-03-02', tin: '18,00%' },
+      { id: 'i2', entity: 'Sabadell Consumer (...3422)', item: 'Abono Elche C.F.', quota: 97.22, pending: 486.12, remaining: 5, end: '2027-05-01', tin: '0,00%' },
+      { id: 'i3', entity: 'Oney (12x)', item: 'Lavavajillas', quota: 31.09, pending: 279.81, remaining: 9, end: '2027-08-24', tin: '0,00%' },
+      { id: 'i4', entity: 'CaixaBank (VISA FNAC)', item: 'Apple Watch Ultra (899€ / 30m)', quota: 29.96, pending: 809.00, remaining: 27, end: '2029-03-31', tin: '0,00%' }
+    ],
+    income2026: {
+      brutoAyto: 33561.68,
+      netoAyto: 23845.27,
+      netoINSS: 19698.31,
+      horasExtras: 4854.77,
+      irpfMedio: 20.54,
+      irpfBase: 20.37,
+      aportacionConjunta: 400.00
+    },
+    applePayExpenses: [
+      { id: 'ap1', date: '2026-12-19', merchant: 'Mercadona Albatera', amount: 42.30, cat: 'Supermercado' }
+    ]
+  },
+  garage: [
+    {
+      id: 'g1',
+      name: 'Tesla Model 3 (Batería LFP CATL)',
+      plate: 'Eléctrico · Uso diario',
+      notes: 'Recordatorio: Cargar al 100% al menos 1 vez por semana para calibración BMS de batería LFP.',
+      nextCheck: 'Revisión filtros / neumáticos'
+    },
+    {
+      id: 'g2',
+      name: 'Peugeot 3008 GT Line (2018)',
+      plate: 'Familiar · Préstamo amortizado',
+      notes: 'Vehículo familiar sin carga financiera pendiente.',
+      nextCheck: 'ITV y mantenimiento anual'
+    },
+    {
+      id: 'g3',
+      name: 'Orbea Oiz 29" (2023)',
+      plate: 'MTB · Boost / Micro Spline',
+      notes: 'Revisar presión suspensiones y desgaste cadena 12v.',
+      nextCheck: 'Tubeless líquido cada 4 meses'
+    }
+  ],
+  weightHistory: [
+    { date: '2026-10-01', kg: 103.8 },
+    { date: '2026-11-01', kg: 102.5 },
+    { date: '2026-12-01', kg: 101.8 },
+    { date: '2026-12-20', kg: 101.4 }
+  ]
+};
+
+let state = loadState();
+let currentTab = 'inicio';
+let currentMoreSubtab = 'economia';
+let calendarOffsetMonths = 0;
+let restTimerInterval = null;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return structuredClone(DEFAULT_STATE);
+    return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+  } catch (e) {
+    return structuredClone(DEFAULT_STATE);
   }
-};
+}
 
-const SUPPLEMENTS = [
-  { id: "creatina", name: "Creatina (8-10 g)", note: "Diaria" },
-  { id: "colageno", name: "Colágeno", note: "30' pre-entreno" },
-  { id: "vitd", name: "Vitamina D", note: "Con comida" },
-  { id: "multi", name: "Multivitamínico", note: "Mañana" },
-  { id: "whey", name: "Proteína Whey", note: "Solo si faltan macros" }
-];
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
 
-const FOOD = [
-  { name: "Pechuga de pollo", kcal: 110, p: 23, c: 0, f: 1.5, group: "Proteínas" },
-  { name: "Clara de huevo líquida", kcal: 46, p: 10.2, c: 0.7, f: 0.2, group: "Proteínas" },
-  { name: "Huevo L", kcal: 143, p: 12.6, c: 0.7, f: 9.5, group: "Proteínas" },
-  { name: "Copos de avena", kcal: 372, p: 13.5, c: 58.7, f: 7, group: "Cereales" },
-  { name: "Arroz basmati seco", kcal: 356, p: 7.5, c: 78, f: 1, group: "Cereales" },
-  { name: "Pasta integral seca", kcal: 350, p: 13, c: 67, f: 2.5, group: "Cereales" },
-  { name: "Patata", kcal: 77, p: 2, c: 17, f: 0.1, group: "Cereales" },
-  { name: "Salmón", kcal: 208, p: 20, c: 0, f: 13, group: "Proteínas" },
-  { name: "Filete de dorada", kcal: 96, p: 19.8, c: 0, f: 1.9, group: "Proteínas" },
-  { name: "Filete de lubina", kcal: 97, p: 18.4, c: 0, f: 2.0, group: "Proteínas" },
-  { name: "Atún al natural escurrido", kcal: 116, p: 26, c: 0, f: 1, group: "Proteínas" },
-  { name: "Ternera magra", kcal: 145, p: 21, c: 0, f: 6, group: "Proteínas" },
-  { name: "Lomo embuchado", kcal: 250, p: 38, c: 1, f: 10, group: "Proteínas" },
-  { name: "Pavo en lonchas", kcal: 105, p: 20, c: 2, f: 2, group: "Proteínas" },
-  { name: "AOVE", kcal: 884, p: 0, c: 0, f: 100, group: "Grasas" },
-  { name: "Pan integral", kcal: 247, p: 9, c: 41, f: 4, group: "Cereales" },
-  { name: "Yogur griego natural 0%", kcal: 54, p: 9.5, c: 4.0, f: 0, group: "Lácteos" },
-  { name: "Yogur +Proteínas", kcal: 60, p: 10, c: 4, f: 0.2, group: "Lácteos" },
-  { name: "Queso fresco batido 0%", kcal: 46, p: 8, c: 4, f: 0.2, group: "Lácteos" },
-  { name: "Leche desnatada", kcal: 34, p: 3.4, c: 5, f: 0.1, group: "Lácteos" },
-  { name: "Plátano", kcal: 89, p: 1.1, c: 22.8, f: 0.3, group: "Fruta" },
-  { name: "Manzana", kcal: 52, p: 0.3, c: 14, f: 0.2, group: "Fruta" },
-  { name: "Frutos rojos", kcal: 50, p: 1, c: 12, f: 0.3, group: "Fruta" },
-  { name: "Nueces", kcal: 654, p: 15, c: 14, f: 65, group: "Grasas" },
-  { name: "Crema de cacahuete", kcal: 588, p: 25, c: 20, f: 50, group: "Grasas" },
-  { name: "Proteína whey", kcal: 400, p: 80, c: 8, f: 6, group: "Proteínas" },
-  { name: "Arroz cocido", kcal: 130, p: 2.7, c: 28, f: 0.3, group: "Cereales" },
-  { name: "Pasta cocida", kcal: 157, p: 5.8, c: 30, f: 0.9, group: "Cereales" },
-  { name: "Pavo pechuga fresca", kcal: 110, p: 24, c: 0, f: 1.5, group: "Proteínas" },
-  { name: "Lomo de cerdo", kcal: 143, p: 21, c: 0, f: 6, group: "Proteínas" },
-  { name: "Merluza", kcal: 82, p: 18, c: 0, f: 1.5, group: "Proteínas" },
-  { name: "Bacalao", kcal: 82, p: 18, c: 0, f: 0.7, group: "Proteínas" },
-  { name: "Gambas", kcal: 99, p: 24, c: 0.2, f: 0.3, group: "Proteínas" },
-  { name: "Queso semicurado", kcal: 350, p: 25, c: 1, f: 27, group: "Lácteos" },
-  { name: "Mozzarella", kcal: 250, p: 18, c: 2, f: 19, group: "Lácteos" },
-  { name: "Jamón cocido", kcal: 110, p: 19, c: 1, f: 3, group: "Proteínas" },
-  { name: "Jamón serrano", kcal: 240, p: 31, c: 0.5, f: 13, group: "Proteínas" },
-  { name: "Yogur natural", kcal: 62, p: 3.8, c: 4.7, f: 3.2, group: "Lácteos" },
-  { name: "Kéfir natural", kcal: 60, p: 3.5, c: 4.5, f: 3, group: "Lácteos" },
-  { name: "Requesón", kcal: 98, p: 11, c: 3, f: 4, group: "Lácteos" },
-  { name: "Tortitas de arroz", kcal: 387, p: 8, c: 81, f: 3, group: "Cereales" },
-  { name: "Pan de molde integral", kcal: 250, p: 10, c: 42, f: 4, group: "Cereales" },
-  { name: "Tortilla de trigo", kcal: 310, p: 8, c: 51, f: 8, group: "Cereales" },
-  { name: "Garbanzos cocidos", kcal: 139, p: 7.2, c: 22, f: 2.8, group: "Legumbres" },
-  { name: "Lentejas cocidas", kcal: 116, p: 9, c: 20, f: 0.4, group: "Legumbres" },
-  { name: "Alubias cocidas", kcal: 127, p: 8.7, c: 22, f: 0.5, group: "Legumbres" },
-  { name: "Maíz dulce", kcal: 86, p: 3.2, c: 19, f: 1.2, group: "Verduras" },
-  { name: "Tomate", kcal: 18, p: 0.9, c: 3.9, f: 0.2, group: "Verduras" },
-  { name: "Lechuga", kcal: 15, p: 1.4, c: 2.9, f: 0.2, group: "Verduras" },
-  { name: "Brócoli", kcal: 34, p: 2.8, c: 7, f: 0.4, group: "Verduras" },
-  { name: "Pimiento", kcal: 31, p: 1, c: 6, f: 0.3, group: "Verduras" },
-  { name: "Cebolla", kcal: 40, p: 1.1, c: 9.3, f: 0.1, group: "Verduras" },
-  { name: "Calabacín", kcal: 17, p: 1.2, c: 3.1, f: 0.3, group: "Verduras" },
-  { name: "Zanahoria", kcal: 41, p: 0.9, c: 9.6, f: 0.2, group: "Verduras" },
-  { name: "Aguacate", kcal: 160, p: 2, c: 8.5, f: 14.7, group: "Grasas" },
-  { name: "Almendras", kcal: 579, p: 21, c: 22, f: 50, group: "Grasas" },
-  { name: "Anacardos", kcal: 553, p: 18, c: 30, f: 44, group: "Grasas" },
-  { name: "Tomate triturado", kcal: 30, p: 1.5, c: 5, f: 0.2, group: "Verduras" },
-  { name: "Café solo", kcal: 2, p: 0.1, c: 0, f: 0, group: "Otros" }
-];
+// URL Query Hook for iOS Shortcuts (Apple Pay logger)
+// Ejemplo URL: index.html?applepay=1&importe=14.50&comercio=Gasolinera&cat=Coche
+function checkApplePayShortcut() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('applepay') === '1' && params.get('importe')) {
+    const amount = parseFloat(params.get('importe').replace(',', '.'));
+    const merchant = params.get('comercio') || 'Pago Apple Pay';
+    const cat = params.get('cat') || 'General';
+    if (!isNaN(amount) && amount > 0) {
+      state.economy.applePayExpenses.unshift({
+        id: 'ap_' + Date.now(),
+        date: new Date().toISOString().slice(0, 10),
+        merchant,
+        amount,
+        cat
+      });
+      // Restar de cuenta principal BBVA automáticamente
+      const bbva = state.economy.accounts.find(a => a.id === 'a2');
+      if (bbva) bbva.balance = Math.max(0, +(bbva.balance - amount).toFixed(2));
+      saveState();
+      window.history.replaceState({}, document.title, window.location.pathname);
+      alert(`✅ Pago Apple Pay registrado: ${amount.toFixed(2)} € en ${merchant}`);
+    }
+  }
+}
 
-// RECETAS Y FICHAS DE COCINADO POR TOMA
-const MEAL_GUIDES = {
-  Desayuno: [
-    { name: "Tostadas integrales con jamón serrano/pavo y café", tips: "Tuesta el pan 100% integral. Añade tomate rallado natural y unas gotas de AOVE medido. Acompaña con café con leche desnatada." },
-    { name: "Tortitas de avena con claras y huevo entero", tips: "Bate los copos de avena con las claras líquidas y el huevo L (puedes añadir canela). Hazlas a la plancha antiadherente sin aceite extra." }
-  ],
-  Almuerzo: [
-    { name: "Bocadillo o pita integral de pechuga de pollo y verduras", tips: "Marca la pechuga a la plancha con ajo en polvo, pimentón y pimienta. Rellena el pan integral con tomate en rodajas, pimiento asado y un hilo de AOVE." },
-    { name: "Tostada de atún al natural, tomate y aguacate", tips: "Escurre bien el atún al natural, mézclalo con tomate picado, orégano y unas gotas de limón sobre el pan integral." }
-  ],
-  Comida: [
-    { name: "Pollo al chilindrón / estofado ligero con arroz o patata", tips: "Sofríe cebolla, ajo y pimiento rojo/verde con 1 cucharadita de AOVE. Añade el pollo troceado, tomate triturado natural, laurel y pimentón dulce. Cocina a fuego lento 20 min." },
-    { name: "Estofado de ternera magra con patata y zanahoria", tips: "Sella la ternera magra en olla con ajo, cebolla, zanahoria y laurel. Cubre con agua o caldo desgrasado y guisa hasta que esté tierna (sin harinas ni nata)." },
-    { name: "Lentejas o garbanzos estofados con verduras y pollo/pavo", tips: "Cuece las legumbres con zanahoria, cebolla, pimiento, ajo, comino y pimentón. Añade taquitos de pechuga para asegurar los 45-50 g de proteína." }
-  ],
-  Merienda: [
-    { name: "Yogur griego 0% / +Proteínas con fruta y nueces", tips: "Mezcla el yogur frío con manzana o frutos rojos troceados y las nueces pesadas. Puedes añadir canela." },
-    { name: "Batido Whey con plátano (días de entreno o falta de proteína)", tips: "Mezcla 1 cazo de Whey (30 g) con agua fría o leche desnatada y 1 plátano." }
-  ],
-  Cena: [
-    { name: "Dorada o lubina al horno/plancha con patata y calabacín", tips: "Haz la dorada al horno o plancha con limón, ajo y perejil. Acompaña con calabacín a la plancha y patata cocida o al microondas (7 min)." },
-    { name: "Revuelto de claras y huevo con champiñones/espinacas", tips: "Saltea las verduras con una gota de AOVE y cuaja 150-200 ml de claras + 1 huevo entero. Ideal para digestión ligera nocturna." }
-  ]
-};
+// Shift 7/7 Calculator
+function getShiftStatus(dateStr) {
+  if (state.shiftConfig.overrides[dateStr]) {
+    return state.shiftConfig.overrides[dateStr];
+  }
+  const start = new Date(state.shiftConfig.cycleStart + 'T00:00:00');
+  const target = new Date(dateStr + 'T00:00:00');
+  const diffDays = Math.floor((target - start) / 86400000);
+  const mod = ((diffDays % 14) + 14) % 14;
+  return mod < 7 ? 'work' : 'off';
+}
 
-// ALTERNATIVAS REALES POR TOMA PARA "CAMBIAR PLATO"
-const MEAL_ALTERNATIVES = {
-  Desayuno: [
-    [["Pan integral", 60], ["Jamón serrano", 45], ["Tomate", 60], ["Leche desnatada", 200]],
-    [["Copos de avena", 50], ["Clara de huevo líquida", 150], ["Huevo L", 60], ["Leche desnatada", 150]]
-  ],
-  Almuerzo: [
-    [["Pan integral", 60], ["Pechuga de pollo", 110], ["Tomate", 70], ["Pimiento", 60], ["AOVE", 5]],
-    [["Pan integral", 60], ["Atún al natural escurrido", 112], ["Tomate", 80], ["Aguacate", 35]]
-  ],
-  Comida: [
-    [["Pechuga de pollo", 180], ["Arroz basmati seco", 70], ["Pimiento", 100], ["Tomate triturado", 100], ["AOVE", 7]],
-    [["Ternera magra", 170], ["Patata", 240], ["Zanahoria", 80], ["Cebolla", 60], ["AOVE", 7]],
-    [["Lentejas cocidas", 250], ["Pechuga de pollo", 130], ["Zanahoria", 80], ["Cebolla", 60], ["AOVE", 7]]
-  ],
-  Merienda: [
-    [["Yogur griego natural 0%", 250], ["Manzana", 150], ["Nueces", 15]],
-    [["Yogur +Proteínas", 240], ["Plátano", 100], ["Almendras", 15]]
-  ],
-  Cena: [
-    [["Filete de dorada", 180], ["Patata", 140], ["Calabacín", 200], ["AOVE", 7], ["Yogur griego natural 0%", 125]],
-    [["Filete de lubina", 180], ["Patata", 140], ["Brócoli", 200], ["AOVE", 7], ["Yogur griego natural 0%", 125]],
-    [["Clara de huevo líquida", 200], ["Huevo L", 60], ["Champiñones", 150], ["Pan integral", 40], ["AOVE", 5]]
-  ]
-};
+function fmtEur(n) {
+  return Number(n).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+}
 
-// RUTINA FIJA DE 4 DÍAS Y TIEMPOS DE DESCANSO ÓPTIMOS
-const DEFAULT_ROUTINE = {
-  0: ["Sentadilla hack", "Prensa inclinada", "Extensión de cuádriceps", "Curl femoral sentado", "Gemelo sentado"],
-  1: ["Press en máquina convergente", "Press inclinado multipower", "Contractora / pec deck", "Extensión cuerda polea", "Extensión barra V"],
-  2: [],
-  3: ["Jalón al pecho neutro", "Remo sentado en polea", "Pullover en polea", "Pájaros en máquina", "Curl martillo"],
-  4: ["Rotación externa con goma/polea", "Face pull", "Elevaciones laterales en polea", "Crunch en polea", "Plancha"],
-  5: [],
-  6: []
-};
+function getTodayMacros() {
+  let kcal = 0, p = 0, c = 0, g = 0;
+  state.dailyLog.items.forEach(item => {
+    const f = state.foods.find(x => x.id === item.foodId);
+    if (f) {
+      kcal += f.kcal * item.qty;
+      p += f.p * item.qty;
+      c += f.c * item.qty;
+      g += f.g * item.qty;
+    }
+  });
+  return { kcal: Math.round(kcal), p: Math.round(p), c: Math.round(c), g: Math.round(g) };
+}
 
-const EXERCISE_META = {
-  "Sentadilla hack": { rest: 120, muscle: "Cuádriceps / Glúteo", type: "legs", tips: "Pies a anchura de hombros, baja controlado hasta 90° sin despegar lumbares del respaldo." },
-  "Prensa inclinada": { rest: 120, muscle: "Cuádriceps / Femoral", type: "legs", tips: "No bloquees las rodillas arriba del todo. Mantén la cadera pegada al asiento." },
-  "Extensión de cuádriceps": { rest: 90, muscle: "Cuádriceps", type: "legs", tips: "Aguanta 1 segundo arriba apretando el muslo y baja en 2 segundos." },
-  "Curl femoral sentado": { rest: 90, muscle: "Isquiotibiales", type: "legs", tips: "Ajusta el rodillo justo encima del tobillo y lleva los talones hacia atrás con control." },
-  "Gemelo sentado": { rest: 60, muscle: "Sóleo / Gemelo", type: "legs", tips: "Pausa 1 segundo en estiramiento abajo para evitar el rebote del tendón de Aquiles." },
-  "Press en máquina convergente": { rest: 120, muscle: "Pectoral", type: "push", tips: "Escápulas pegadas al respaldo y codos ligeramente por debajo de la línea de los hombros para proteger el supraespinoso." },
-  "Press inclinado multipower": { rest: 120, muscle: "Pectoral superior", type: "push", tips: "Banco a 30°. Baja la barra a la parte alta del pecho sin abrir los codos a 90°." },
-  "Contractora / pec deck": { rest: 90, muscle: "Pectoral", type: "push", tips: "No lleves los brazos demasiado atrás en el estiramiento para no tensionar la cápsula anterior del hombro." },
-  "Extensión cuerda polea": { rest: 60, muscle: "Tríceps", type: "push", tips: "Codos pegados al costado sin balancear el hombro; abre la cuerda al final." },
-  "Extensión barra V": { rest: 60, muscle: "Tríceps", type: "push", tips: "Mantén muñecas neutras y codos fijos." },
-  "Jalón al pecho neutro": { rest: 120, muscle: "Dorsal ancho", type: "pull", tips: "El agarre neutro protege tanto el supraespinoso como el tendón distal del bíceps. Lleva los codos hacia la cadera." },
-  "Remo sentado en polea": { rest: 120, muscle: "Espalda media / Dorsal", type: "pull", tips: "Pecho alto, tira hacia el ombligo juntando escápulas sin encoger los trapecios." },
-  "Pullover en polea": { rest: 90, muscle: "Dorsal", type: "pull", tips: "Brazos semirrígidos sin forzar la elevación por encima de la cabeza si hay molestia en el hombro." },
-  "Pájaros en máquina": { rest: 90, muscle: "Deltoides posterior", type: "pull", tips: "Empuja hacia atrás con los codos, sin cargar peso excesivo." },
-  "Curl martillo": { rest: 60, muscle: "Braquial / Bíceps", type: "pull", tips: "Agarre neutro (pulgar arriba): mucho más seguro para el tendón distal del bíceps que el agarre supino." },
-  "Rotación externa con goma/polea": { rest: 60, muscle: "Manguito rotador (Infraespinoso)", type: "rehab", tips: "Coloca una toalla doblada entre el codo y el costado. Rota hacia fuera lento (3s ida / 3s vuelta) sin dolor." },
-  "Face pull": { rest: 60, muscle: "Deltoides post. / Manguito", type: "rehab", tips: "Tira de la cuerda hacia la frente separando las manos y rotando pulgares hacia atrás." },
-  "Elevaciones laterales en polea": { rest: 60, muscle: "Deltoides lateral", type: "rehab", tips: "Eleva en plano escapular (30° hacia delante) solo hasta la altura del hombro, sin subir más." },
-  "Crunch en polea": { rest: 60, muscle: "Recto abdominal", type: "core", tips: "Enrolla la columna llevando las costillas hacia la pelvis; no tires con los brazos." },
-  "Plancha": { rest: 60, muscle: "Core profundo", type: "core", tips: "Aprieta glúteos y abdomen manteniendo la pelvis neutra 30-45 segundos." }
-};
+function renderHeader() {
+  const today = new Date().toISOString().slice(0, 10);
+  const status = getShiftStatus(today);
+  const pill = document.getElementById('shift-pill');
+  if (status === 'work') {
+    pill.textContent = '🚓 Servicio (Ciclo 7/7)';
+    pill.style.borderColor = 'var(--gold)';
+  } else {
+    pill.textContent = '🟢 Libre (Ciclo 7/7)';
+    pill.style.borderColor = 'var(--green)';
+    pill.style.color = '#86efac';
+  }
+}
 
-const EXERCISES = {
-  Pecho: ["Press en máquina convergente", "Press inclinado multipower", "Press banca multipower", "Press inclinado con mancuernas", "Contractora / pec deck", "Aperturas en polea", "Cruce de poleas alto"],
-  Espalda: ["Jalón al pecho neutro", "Remo sentado en polea", "Pullover en polea", "Jalón al pecho agarre ancho", "Remo máquina pecho apoyado", "Remo con mancuerna"],
-  Pierna: ["Sentadilla hack", "Prensa inclinada", "Extensión de cuádriceps", "Curl femoral sentado", "Curl femoral tumbado", "Peso muerto rumano", "Abductores máquina", "Gemelo sentado"],
-  Hombro: ["Rotación externa con goma/polea", "Face pull", "Elevaciones laterales en polea", "Pájaros en máquina", "Elevaciones laterales", "Press hombro máquina"],
-  Bíceps: ["Curl martillo", "Curl en polea baja", "Curl alterno mancuernas", "Curl predicador máquina"],
-  Tríceps: ["Extensión cuerda polea", "Extensión barra V", "Extensión por encima de cabeza"],
-  Abdomen: ["Crunch en polea", "Plancha", "Dead bug", "Elevación de piernas", "Pallof press"]
-};
+function render() {
+  renderHeader();
+  const main = document.getElementById('main-view');
+  if (currentTab === 'inicio') main.innerHTML = viewInicio();
+  else if (currentTab === 'dieta') main.innerHTML = viewDieta();
+  else if (currentTab === 'entreno') main.innerHTML = viewEntreno();
+  else if (currentTab === 'agenda') main.innerHTML = viewAgenda();
+  else if (currentTab === 'mas') main.innerHTML = viewMas();
+}
 
-// MEDICIÓN INICIAL DE FITDAYS (25/09)
-const INITIAL_FITDAYS = [{
-  date: "2026-09-25",
-  time: "07:52",
-  weight: 98.70,
-  bmi: 27.9,
-  bodyFatPct: 27.0,
-  fatMass: 26.6,
-  muscleRatePct: 69.6,
-  muscleMass: 68.7,
-  skeletalMusclePct: 39.1,
-  boneMass: 3.4,
-  proteinPct: 17.7,
-  proteinMass: 17.5,
-  bodyWaterPct: 51.9,
-  waterWeight: 51.2,
-  subcutaneousFatPct: 19.3,
-  visceralFat: 10.0,
-  bodyAge: 43,
-  bmr: 2043,
-  fatFreeMass: 72.1,
-  idealWeight: 77.8
-}];
+function viewInicio() {
+  const m = getTodayMacros();
+  const pct = Math.min(100, Math.round((m.kcal / state.profile.kcalTarget) * 100));
+  const totalLiquidity = state.economy.accounts
+    .filter(a => a.type !== 'Inversión' && a.type !== 'Conjunta')
+    .reduce((s, a) => s + a.balance, 0);
+  const totalDebt = state.economy.loans.reduce((s, l) => s + l.pending, 0);
+  const totalInstallments = state.economy.installments.reduce((s, i) => s + i.quota, 0);
 
-const todayISO = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
-const shiftDate = (s, n) => { let d = new Date(s + "T12:00:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
-const weekday = s => (new Date(s + "T12:00:00").getDay() + 6) % 7;
-const fmt = n => Number(n || 0).toLocaleString("es-ES", { maximumFractionDigits: 0 });
-const fmtDec = (n, d = 1) => Number(n || 0).toLocaleString("es-ES", { minimumFractionDigits: d, maximumFractionDigits: d });
+  return `
+    <div class="card card-gold">
+      <div class="card-header">
+        <span class="card-title">🔥 Resumen Nutricional Hoy</span>
+        <span class="badge badge-gold">${m.kcal} / ${state.profile.kcalTarget} kcal</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);margin-top:10px;">
+        <div class="kpi-box"><div class="kpi-label">Proteína</div><div class="kpi-val text-gold">${m.p}g</div><small class="text-muted">Obj: ${state.profile.proteinTarget}g</small></div>
+        <div class="kpi-box"><div class="kpi-label">Carbos</div><div class="kpi-val">${m.c}g</div><small class="text-muted">Obj: ${state.profile.carbsTarget}g</small></div>
+        <div class="kpi-box"><div class="kpi-label">Grasas</div><div class="kpi-val">${m.g}g</div><small class="text-muted">Obj: ${state.profile.fatTarget}g</small></div>
+      </div>
+    </div>
 
-const fresh = () => ({
-  version: 3,
-  goals: { calories: 2000, protein: 185, carbs: 180, fat: 55, water: 4000 },
-  routine: DEFAULT_ROUTINE,
-  workouts: {},
-  diets: {},
-  customFoods: [],
-  shoppingExtras: [],
-  shoppingChecked: [],
-  fitdays: INITIAL_FITDAYS
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">💰 Pulso Financiero</span>
+        <button class="btn btn-sm" onclick="goMore('economia')">Abrir Economía →</button>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-label">Liquidez Propia</div>
+          <div class="kpi-val text-green">${fmtEur(totalLiquidity)}</div>
+          <small class="text-muted">Openbank + BBVA</small>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Deuda Préstamos</div>
+          <div class="kpi-val text-red">${fmtEur(totalDebt)}</div>
+          <small class="text-muted">Cuota: 757,05 €/mes</small>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Compras Aplazadas</div>
+          <div class="kpi-val text-gold">${fmtEur(totalInstallments)}/m</div>
+          <small class="text-muted">4 activas (0% mayoría)</small>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Peso Actual</div>
+          <div class="kpi-val">${state.profile.weight} kg</div>
+          <small class="text-green">-2,4 kg desde oct.</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">⚡ Accesos Rápidos</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="btn btn-gold" onclick="openAddFoodModal()">+ Añadir Comida</button>
+        <button class="btn" onclick="openApplePayModal()">💳 Registrar Gasto</button>
+        <button class="btn" onclick="switchTab('agenda')">📅 Ver Cuadrante 7/7</button>
+        <button class="btn" onclick="goMore('garaje')">🚗 Garaje / Tesla LFP</button>
+      </div>
+    </div>
+  `;
+}
+
+function viewDieta() {
+  const m = getTodayMacros();
+  const rows = state.dailyLog.items.map((item, idx) => {
+    const f = state.foods.find(x => x.id === item.foodId);
+    if (!f) return '';
+    return `
+      <div class="list-row">
+        <div>
+          <strong>${f.name}</strong>
+          <div class="text-muted" style="font-size:0.78rem;">x${item.qty} · ${Math.round(f.kcal * item.qty)} kcal · P:${Math.round(f.p * item.qty)}g C:${Math.round(f.c * item.qty)}g G:${Math.round(f.g * item.qty)}g</div>
+        </div>
+        <button class="btn btn-sm" onclick="removeLogItem(${idx})">✕</button>
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <div class="card card-gold">
+      <div class="card-header">
+        <span class="card-title">🥗 Registro Diario de Macros</span>
+        <button class="btn btn-gold btn-sm" onclick="openAddFoodModal()">+ Alimento</button>
+      </div>
+      <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr);text-align:center;">
+        <div class="kpi-box"><div class="kpi-label">Kcal</div><div class="kpi-val text-gold">${m.kcal}</div></div>
+        <div class="kpi-box"><div class="kpi-label">Prot</div><div class="kpi-val">${m.p}g</div></div>
+        <div class="kpi-box"><div class="kpi-label">Carb</div><div class="kpi-val">${m.c}g</div></div>
+        <div class="kpi-box"><div class="kpi-label">Gras</div><div class="kpi-val">${m.g}g</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">🍽️ Comidas de Hoy</span>
+        <button class="btn btn-sm" onclick="openNewCatalogFoodModal()">+ Crear Alimento</button>
+      </div>
+      ${rows || '<p class="text-muted">No hay alimentos registrados hoy.</p>'}
+    </div>
+  `;
+}
+
+function viewEntreno() {
+  const cards = state.workouts.map(w => `
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">💪 ${w.day}</span>
+      </div>
+      ${w.exercises.map(ex => `
+        <div class="list-row">
+          <div>
+            <strong>${ex.name}</strong>
+            <div class="text-muted" style="font-size:0.78rem;">${ex.sets} · Carga: <span class="text-gold">${ex.weight}</span></div>
+          </div>
+          <button class="btn btn-sm" onclick="startRestTimer(${ex.rest})">⏱ ${ex.rest}s</button>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+
+  return `
+    <div class="card card-gold" id="timer-banner">
+      <div class="card-header" style="margin-bottom:0;">
+        <span class="card-title">⏱ Temporizador de Descanso</span>
+        <strong id="timer-display" class="text-gold" style="font-size:1.2rem;">Listo</strong>
+      </div>
+    </div>
+    ${cards}
+  `;
+}
+
+function viewAgenda() {
+  const now = new Date();
+  const targetDate = new Date(now.getFullYear(), now.getMonth() + calendarOffsetMonths, 1);
+  const year = targetDate.getFullYear();
+  const month = targetDate.getMonth();
+  const monthName = targetDate.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }).toUpperCase();
+
+  const firstWeekday = (new Date(year, month, 1).getDay() + 6) % 7; // Lunes = 0
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const todayStr = new Date().toISOString().slice(0, 10);
+
+  let cells = ['L','M','X','J','V','S','D'].map(d => `<div class="cal-head">${d}</div>`).join('');
+  for (let i = 0; i < firstWeekday; i++) cells += `<div></div>`;
+
+  let workCount = 0;
+  for (let d = 1; d <= daysInMonth; d++) {
+    const ds = `${year}-${String(month + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    const st = getShiftStatus(ds);
+    if (st === 'work') workCount++;
+    const isToday = ds === todayStr ? 'today' : '';
+    cells += `
+      <div class="cal-day ${st} ${isToday}" onclick="toggleShiftDay('${ds}')">
+        <span>${d}</span>
+        <small>${st === 'work' ? 'TRAB' : 'LIB'}</small>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="card card-gold">
+      <div class="card-header">
+        <button class="btn btn-sm" onclick="changeMonth(-1)">◀</button>
+        <span class="card-title">🚓 Cuadrante 7/7 · ${monthName}</span>
+        <button class="btn btn-sm" onclick="changeMonth(1)">▶</button>
+      </div>
+      <div class="cal-grid">${cells}</div>
+      <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:0.78rem;">
+        <span class="text-gold">■ Servicio: ${workCount} días</span>
+        <span class="text-green">■ Libre: ${daysInMonth - workCount} días</span>
+        <span class="text-muted">Toca un día para alternar</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">⚙️ Configurar Inicio Ciclo 7/7</span>
+      </div>
+      <div class="form-group">
+        <label>Primer día de tu bloque de 7 días trabajados:</label>
+        <input type="date" class="form-control" value="${state.shiftConfig.cycleStart}" onchange="updateCycleStart(this.value)" />
+      </div>
+    </div>
+  `;
+}
+
+function viewMas() {
+  const tabs = [
+    { id: 'economia', label: '💰 Economía' },
+    { id: 'compras', label: '🛒 Compras' },
+    { id: 'evolucion', label: '📈 Evolución' },
+    { id: 'garaje', label: '🚗 Garaje' },
+    { id: 'ajustes', label: '⚙️ Ajustes' }
+  ];
+
+  const pills = tabs.map(t => `
+    <button class="pill-tab ${currentMoreSubtab === t.id ? 'active' : ''}" onclick="setMoreSubtab('${t.id}')">${t.label}</button>
+  `).join('');
+
+  let body = '';
+  if (currentMoreSubtab === 'economia') body = subviewEconomia();
+  else if (currentMoreSubtab === 'compras') body = subviewCompras();
+  else if (currentMoreSubtab === 'evolucion') body = subviewEvolucion();
+  else if (currentMoreSubtab === 'garaje') body = subviewGaraje();
+  else if (currentMoreSubtab === 'ajustes') body = subviewAjustes();
+
+  return `<div class="subnav-pills">${pills}</div>${body}`;
+}
+
+function subviewEconomia() {
+  const eco = state.economy;
+  const totalCash = eco.accounts.filter(a => a.type !== 'Inversión' && a.type !== 'Conjunta').reduce((s, a) => s + a.balance, 0);
+  const totalLoans = eco.loans.reduce((s, l) => s + l.pending, 0);
+  const totalLoansQuota = eco.loans.reduce((s, l) => s + l.quota, 0);
+  const totalInstQuota = eco.installments.reduce((s, i) => s + i.quota, 0);
+  const totalInstPending = eco.installments.reduce((s, i) => s + i.pending, 0);
+
+  return `
+    <div class="card card-gold">
+      <div class="card-header">
+        <span class="card-title">🏦 Patrimonio y Liquidez Real</span>
+        <button class="btn btn-gold btn-sm" onclick="openApplePayModal()">+ Gasto / Apple Pay</button>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-box"><div class="kpi-label">Liquidez Propia</div><div class="kpi-val text-green">${fmtEur(totalCash)}</div></div>
+        <div class="kpi-box"><div class="kpi-label">Deuda Préstamos</div><div class="kpi-val text-red">${fmtEur(totalLoans)}</div></div>
+      </div>
+      <div style="margin-top:10px;">
+        ${eco.accounts.map(a => `
+          <div class="list-row">
+            <div><strong>${a.name}</strong><div class="text-muted" style="font-size:0.75rem;">${a.type}</div></div>
+            <strong class="${a.balance >= 500 ? 'text-green' : ''}">${fmtEur(a.balance)}</strong>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">📉 Préstamos Activos BBVA</span>
+        <span class="badge badge-red">${fmtEur(totalLoansQuota)}/mes</span>
+      </div>
+      ${eco.loans.map(l => `
+        <div class="list-row">
+          <div>
+            <strong>${l.name}</strong>
+            <div class="text-muted" style="font-size:0.76rem;">TIN ${l.tin}% · Fin: ${l.end} · Pendiente: ${fmtEur(l.pending)}</div>
+          </div>
+          <strong>${fmtEur(l.quota)}</strong>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">🧾 Compras Aplazadas (${fmtEur(totalInstQuota)}/mes)</span>
+        <span class="badge badge-amber">Pend: ${fmtEur(totalInstPending)}</span>
+      </div>
+      ${eco.installments.map(i => `
+        <div class="list-row">
+          <div>
+            <strong>${i.item}</strong> <span class="text-muted" style="font-size:0.75rem;">(${i.entity})</span>
+            <div class="text-muted" style="font-size:0.75rem;">Quedan ${i.remaining} cuotas · Fin: <span class="text-gold">${i.end}</span> · ${i.tin}</div>
+          </div>
+          <div style="text-align:right;">
+            <strong>${fmtEur(i.quota)}</strong>
+            <div class="text-muted" style="font-size:0.72rem;">${fmtEur(i.pending)}</div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">🧮 Renta 2026 & Calculadora Bruto/Neto</span>
+        <span class="badge badge-green">IRPF Base ${eco.income2026.irpfBase}%</span>
+      </div>
+      <div class="kpi-grid">
+        <div class="kpi-box"><div class="kpi-label">Bruto Ayto. 2026</div><div class="kpi-val">${fmtEur(eco.income2026.brutoAyto)}</div><small class="text-muted">Incl. ${fmtEur(eco.income2026.horasExtras)} H.Ext</small></div>
+        <div class="kpi-box"><div class="kpi-label">Neto Total (Ayto+INSS)</div><div class="kpi-val text-green">${fmtEur(eco.income2026.netoAyto + eco.income2026.netoINSS)}</div><small class="text-muted">INSS exento IRPF</small></div>
+      </div>
+      <div class="form-group" style="margin-top:12px;">
+        <label>Simular Nómina Bruta (€) → Neto estimado (20,37% IRPF + 6,45% SS):</label>
+        <input type="number" class="form-control" placeholder="Ej: 3200" oninput="calcBrutoNeto(this.value)" />
+        <div id="bn-result" class="text-gold" style="margin-top:6px;font-weight:700;font-size:0.88rem;"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">📲 Últimos Gastos / Atajo Apple Pay</span>
+      </div>
+      <p class="text-muted" style="font-size:0.75rem;margin-bottom:8px;">URL Atajo iOS: <code>?applepay=1&importe=X&comercio=Y</code></p>
+      ${eco.applePayExpenses.slice(0, 6).map(e => `
+        <div class="list-row">
+          <div><strong>${e.merchant}</strong> <span class="text-muted" style="font-size:0.75rem;">(${e.date})</span></div>
+          <strong class="text-red">-${fmtEur(e.amount)}</strong>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function subviewCompras() {
+  return `
+    <div class="card card-gold">
+      <div class="card-header">
+        <span class="card-title">🛒 Lista de Compra Mercadona / Casa</span>
+        <button class="btn btn-gold btn-sm" onclick="addShoppingItem()">+ Añadir</button>
+      </div>
+      ${state.shopping.map((s, idx) => `
+        <div class="list-row" onclick="toggleShopping(${idx})" style="cursor:pointer;">
+          <div style="${s.done ? 'text-decoration:line-through;opacity:0.5;' : ''}">
+            <strong>${s.done ? '✅' : '⬜'} ${s.name}</strong>
+            <div class="text-muted" style="font-size:0.75rem;">${s.cat}</div>
+          </div>
+          <button class="btn btn-sm" onclick="event.stopPropagation();deleteShopping(${idx})">🗑</button>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function subviewEvolucion() {
+  return `
+    <div class="card card-gold">
+      <div class="card-header">
+        <span class="card-title">⚖️ Evolución Corporal (1,89 m)</span>
+        <button class="btn btn-gold btn-sm" onclick="logNewWeight()">+ Registrar Peso</button>
+      </div>
+      ${state.weightHistory.slice().reverse().map(w => `
+        <div class="list-row">
+          <span>${w.date}</span>
+          <strong class="text-gold">${w.kg} kg</strong>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function subviewGaraje() {
+  return state.garage.map(g => `
+    <div class="card card-gold">
+      <div class="card-header">
+        <span class="card-title">🚘 ${g.name}</span>
+        <span class="badge badge-gold">${g.plate}</span>
+      </div>
+      <p style="font-size:0.85rem;margin-bottom:8px;">${g.notes}</p>
+      <div class="text-muted" style="font-size:0.78rem;">Próximo control: <strong>${g.nextCheck}</strong></div>
+    </div>
+  `).join('');
+}
+
+function subviewAjustes() {
+  return `
+    <div class="card">
+      <div class="card-header"><span class="card-title">⚙️ Objetivos Nutricionales</span></div>
+      <div class="form-group"><label>Calorías diarias (kcal)</label><input type="number" class="form-control" value="${state.profile.kcalTarget}" onchange="updateProfile('kcalTarget', this.value)" /></div>
+      <div class="form-group"><label>Proteína diaria (g)</label><input type="number" class="form-control" value="${state.profile.proteinTarget}" onchange="updateProfile('proteinTarget', this.value)" /></div>
+      <button class="btn btn-block" style="margin-top:10px;border-color:var(--red);color:var(--red);" onclick="resetAllData()">Restaurar valores de fábrica v5</button>
+    </div>
+  `;
+}
+
+// Actions
+function switchTab(tab) {
+  currentTab = tab;
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  render();
+}
+
+function goMore(subtab) {
+  currentMoreSubtab = subtab;
+  switchTab('mas');
+}
+
+function setMoreSubtab(subtab) {
+  currentMoreSubtab = subtab;
+  render();
+}
+
+function changeMonth(delta) {
+  calendarOffsetMonths += delta;
+  render();
+}
+
+function toggleShiftDay(ds) {
+  const cur = getShiftStatus(ds);
+  state.shiftConfig.overrides[ds] = cur === 'work' ? 'off' : 'work';
+  saveState();
+  render();
+}
+
+function updateCycleStart(val) {
+  if (val) {
+    state.shiftConfig.cycleStart = val;
+    state.shiftConfig.overrides = {};
+    saveState();
+    render();
+  }
+}
+
+function openModal(html) {
+  const bd = document.getElementById('modal-backdrop');
+  const box = document.getElementById('modal-box');
+  box.innerHTML = html;
+  bd.classList.remove('hidden');
+}
+
+function closeModal() {
+  document.getElementById('modal-backdrop').classList.add('hidden');
+}
+
+document.getElementById('modal-backdrop').addEventListener('click', (e) => {
+  if (e.target.id === 'modal-backdrop') closeModal();
 });
 
-let data = load(), workoutDate = todayISO(), dietDate = todayISO(), pendingImport = null, shoppingRange = "today";
-let timerInterval = null, timerSeconds = 0;
-
-function load() {
-  try {
-    let raw = JSON.parse(localStorage.getItem("gabyfit-data") || "{}");
-    let d = { ...fresh(), ...raw };
-    d.goals = { ...fresh().goals, ...(raw.goals || {}) };
-    if (!raw.routine || !Object.keys(raw.routine).length) d.routine = DEFAULT_ROUTINE;
-    if (!d.fitdays || !d.fitdays.length) d.fitdays = INITIAL_FITDAYS;
-    // Normalizar customFoods antiguos que usaban calories/protein/carbs/fat
-    d.customFoods = (d.customFoods || []).map(f => ({
-      name: f.name,
-      kcal: Number(f.kcal ?? f.calories ?? 0),
-      p: Number(f.p ?? f.protein ?? 0),
-      c: Number(f.c ?? f.carbs ?? 0),
-      f: Number(f.f ?? f.fat ?? 0),
-      group: f.group || "Personalizados"
-    }));
-    // Migrar comidas antiguas de "Otros" a "Almuerzo"
-    for (const dateKey of Object.keys(d.diets || {})) {
-      let day = d.diets[dateKey];
-      if (day?.meals?.Otros?.length && (!day.meals.Almuerzo || !day.meals.Almuerzo.length)) {
-        day.meals.Almuerzo = day.meals.Otros;
-        delete day.meals.Otros;
-      }
-    }
-    return d;
-  } catch (e) {
-    return fresh();
-  }
+function openAddFoodModal() {
+  const opts = state.foods.map(f => `<option value="${f.id}">${f.name} (${f.kcal} kcal)</option>`).join('');
+  openModal(`
+    <div class="card-header"><span class="card-title">➕ Añadir Alimento a Hoy</span><button class="btn btn-sm" onclick="closeModal()">✕</button></div>
+    <div class="form-group"><label>Alimento</label><select id="sel-food" class="form-control">${opts}</select></div>
+    <div class="form-group"><label>Raciones / Multiplicador</label><input id="sel-qty" type="number" step="0.5" value="1" class="form-control" /></div>
+    <button class="btn btn-gold btn-block" onclick="confirmAddFood()">Guardar en Dieta</button>
+  `);
 }
 
-function persist() { localStorage.setItem("gabyfit-data", JSON.stringify(data)); }
-function allFoods() { return [...FOOD, ...(data.customFoods || [])]; }
-function foodByName(n) { return allFoods().find(f => f.name.toLowerCase() === String(n).toLowerCase()); }
-
-function newDay() {
-  return {
-    meals: Object.fromEntries(MEALS.map(m => [m, []])),
-    doneMeals: {},
-    shift: "normal",
-    water: 0,
-    supps: {},
-    generated: false
-  };
+function confirmAddFood() {
+  const foodId = document.getElementById('sel-food').value;
+  const qty = parseFloat(document.getElementById('sel-qty').value) || 1;
+  state.dailyLog.items.push({ foodId, qty });
+  saveState();
+  closeModal();
+  render();
 }
 
-function dietFor(date) {
-  let d = data.diets[date] || newDay();
-  if (!d.doneMeals) d.doneMeals = {};
-  if (!d.shift) d.shift = "normal";
-  if (typeof d.water !== "number") d.water = 0;
-  if (!d.supps) d.supps = {};
-  MEALS.forEach(m => { if (!d.meals[m]) d.meals[m] = []; });
-  return d;
+function removeLogItem(idx) {
+  state.dailyLog.items.splice(idx, 1);
+  saveState();
+  render();
 }
 
-function workoutFor(date) {
-  if (data.workouts[date]) {
-    let w = data.workouts[date];
-    if (!w.rehab) w.rehab = { shoulder: 0, elbow: 0, note: "" };
-    return w;
-  }
-  const names = data.routine?.[weekday(date)] || [];
-  return {
-    exercises: names.map(n => {
-      const last = lastExercise(n, date);
-      return {
-        name: n,
-        sets: Array.from({ length: 3 }, (_, i) => ({
-          weight: last?.sets?.[i]?.weight ?? last?.sets?.[0]?.weight ?? 0,
-          reps: last?.sets?.[i]?.reps ?? last?.sets?.[0]?.reps ?? 10,
-          done: false
-        }))
-      };
-    }),
-    rehab: { shoulder: 0, elbow: 0, note: "" }
-  };
+function openNewCatalogFoodModal() {
+  openModal(`
+    <div class="card-header"><span class="card-title">🆕 Nuevo Alimento en Catálogo</span><button class="btn btn-sm" onclick="closeModal()">✕</button></div>
+    <div class="form-group"><label>Nombre y ración</label><input id="nf-name" class="form-control" placeholder="Ej: Yogur proteico Mercadona (120g)" /></div>
+    <div class="kpi-grid">
+      <div class="form-group"><label>Kcal</label><input id="nf-kcal" type="number" class="form-control" /></div>
+      <div class="form-group"><label>Proteína (g)</label><input id="nf-p" type="number" step="0.1" class="form-control" /></div>
+      <div class="form-group"><label>Carbos (g)</label><input id="nf-c" type="number" step="0.1" class="form-control" /></div>
+      <div class="form-group"><label>Grasas (g)</label><input id="nf-g" type="number" step="0.1" class="form-control" /></div>
+    </div>
+    <button class="btn btn-gold btn-block" onclick="saveNewCatalogFood()">Crear Alimento</button>
+  `);
 }
 
-function lastExercise(name, before) {
-  const dates = Object.keys(data.workouts).filter(d => d < before).sort().reverse();
-  for (const d of dates) {
-    const x = data.workouts[d]?.exercises?.find(e => e.name === name);
-    if (x) return x;
-  }
-  return null;
+function saveNewCatalogFood() {
+  const name = document.getElementById('nf-name').value.trim();
+  if (!name) return;
+  state.foods.push({
+    id: 'f_' + Date.now(),
+    name,
+    kcal: Number(document.getElementById('nf-kcal').value) || 0,
+    p: Number(document.getElementById('nf-p').value) || 0,
+    c: Number(document.getElementById('nf-c').value) || 0,
+    g: Number(document.getElementById('nf-g').value) || 0
+  });
+  saveState();
+  closeModal();
+  render();
 }
 
-function totals(d) {
-  let t = { kcal: 0, p: 0, c: 0, f: 0 };
-  for (const m of MEALS) {
-    for (const x of (d.meals[m] || [])) {
-      const f = foodByName(x.name);
-      if (f) {
-        let k = Number(x.grams || 0) / 100;
-        t.kcal += f.kcal * k;
-        t.p += f.p * k;
-        t.c += f.c * k;
-        t.f += f.f * k;
-      }
-    }
-  }
-  return t;
+function openApplePayModal() {
+  openModal(`
+    <div class="card-header"><span class="card-title">💳 Registrar Gasto Rápido</span><button class="btn btn-sm" onclick="closeModal()">✕</button></div>
+    <div class="form-group"><label>Comercio / Concepto</label><input id="ap-merch" class="form-control" placeholder="Ej: Mercadona / Gasolinera" /></div>
+    <div class="form-group"><label>Importe (€)</label><input id="ap-amt" type="number" step="0.01" class="form-control" placeholder="25.50" /></div>
+    <button class="btn btn-gold btn-block" onclick="confirmExpense()">Descontar de BBVA</button>
+  `);
 }
 
-function showTab(tab) {
-  $$(".tab").forEach(x => x.classList.toggle("active", x.id === "tab-" + tab));
-  $$(".nav-item").forEach(x => x.classList.toggle("active", x.dataset.tab === tab));
-  if (tab === "entreno") renderWorkout();
-  if (tab === "dieta") renderDiet();
-  if (tab === "evolucion") renderEvolution();
-  if (tab === "compra") renderShopping();
-  if (tab === "ajustes") renderSettings();
-}
-$$(".nav-item").forEach(b => b.onclick = () => showTab(b.dataset.tab));
-
-// NOTIFICACIONES PARA APPLE WATCH ULTRA
-$("#notifyBtn").onclick = async () => {
-  if (!("Notification" in window)) {
-    toast("Este navegador no soporta notificaciones");
-    return;
-  }
-  const perm = await Notification.requestPermission();
-  if (perm === "granted") {
-    toast("Avisos activados: vibrarán en tu Apple Watch");
-    new Notification("GaByFiT", { body: "Avisos de descanso conectados al reloj." });
-  } else {
-    toast("Permiso de notificaciones denegado en Ajustes");
-  }
-};
-
-function triggerWatchAlert(exName) {
-  try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const osc = ctx.createOscillator();
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(880, ctx.currentTime);
-    osc.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.25);
-  } catch (e) {}
-  if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
-  if ("Notification" in window && Notification.permission === "granted") {
-    new Notification("⏱️ Descanso terminado", {
-      body: `Siguiente serie: ${exName}`,
-      silent: false
-    });
-  }
-  toast(`⏱️ ¡Tiempo! Siguiente serie de ${exName}`);
+function confirmExpense() {
+  const merchant = document.getElementById('ap-merch').value.trim() || 'Gasto tarjeta';
+  const amount = parseFloat(document.getElementById('ap-amt').value);
+  if (!amount || amount <= 0) return;
+  state.economy.applePayExpenses.unshift({
+    id: 'ap_' + Date.now(),
+    date: new Date().toISOString().slice(0, 10),
+    merchant,
+    amount,
+    cat: 'General'
+  });
+  const bbva = state.economy.accounts.find(a => a.id === 'a2');
+  if (bbva) bbva.balance = Math.max(0, +(bbva.balance - amount).toFixed(2));
+  saveState();
+  closeModal();
+  render();
 }
 
-// TEMPORIZADOR DE DESCANSO
-function startRestTimer(seconds, exName) {
-  clearInterval(timerInterval);
-  timerSeconds = seconds;
-  $("#restExerciseLabel").textContent = `DESCANSO · ${exName.toUpperCase()}`;
-  $("#restTimerBar").classList.remove("hidden");
-  updateTimerDisplay();
-  timerInterval = setInterval(() => {
-    timerSeconds--;
-    if (timerSeconds <= 0) {
-      clearInterval(timerInterval);
-      $("#restTimerBar").classList.add("hidden");
-      triggerWatchAlert(exName);
-    } else {
-      updateTimerDisplay();
-    }
+function calcBrutoNeto(val) {
+  const bruto = parseFloat(val);
+  const res = document.getElementById('bn-result');
+  if (!bruto || bruto <= 0) { res.textContent = ''; return; }
+  const irpf = bruto * (state.economy.income2026.irpfBase / 100);
+  const ss = bruto * 0.0645;
+  const neto = bruto - irpf - ss;
+  res.textContent = `Neto estimado: ${fmtEur(neto)} (IRPF: -${fmtEur(irpf)} | SS: -${fmtEur(ss)})`;
+}
+
+function startRestTimer(sec) {
+  clearInterval(restTimerInterval);
+  let left = sec;
+  const disp = document.getElementById('timer-display');
+  if (disp) disp.textContent = left + 's';
+  restTimerInterval = setInterval(() => {
+    left--;
+    if (disp) disp.textContent = left > 0 ? left + 's' : '¡A darle!';
+    if (left <= 0) clearInterval(restTimerInterval);
   }, 1000);
 }
 
-function updateTimerDisplay() {
-  const m = String(Math.floor(timerSeconds / 60)).padStart(2, "0");
-  const s = String(timerSeconds % 60).padStart(2, "0");
-  $("#restCountdown").textContent = `${m}:${s}`;
-}
-
-$("#restMinus").onclick = () => { timerSeconds = Math.max(5, timerSeconds - 15); updateTimerDisplay(); };
-$("#restPlus").onclick = () => { timerSeconds += 15; updateTimerDisplay(); };
-$("#restStop").onclick = () => { clearInterval(timerInterval); $("#restTimerBar").classList.add("hidden"); };
-
-// MUÑECOS ANATÓMICOS SVG ESTILO GYM DAY
-function buildExerciseSVG(type) {
-  const colors = { legs: "#b6f36b", push: "#b6f36b", pull: "#b6f36b", rehab: "#7aa2f7", core: "#b6f36b" };
-  const hi = colors[type] || "#b6f36b";
-  if (type === "legs") {
-    return `<svg viewBox="0 0 180 140" width="160" height="125">
-      <line x1="20" y1="125" x2="160" y2="125" stroke="#303a48" stroke-width="3"/>
-      <g>
-        <animateTransform attributeName="transform" type="translate" values="0,0; 0,18; 0,0" dur="2.2s" repeatCount="indefinite"/>
-        <circle cx="90" cy="28" r="10" fill="#9ba7b5"/>
-        <rect x="82" y="40" width="16" height="34" rx="6" fill="#526071"/>
-        <line x1="55" y1="43" x2="125" y2="43" stroke="#f4f6f8" stroke-width="4" stroke-linecap="round"/>
-        <circle cx="52" cy="43" r="7" fill="${hi}"/>
-        <circle cx="128" cy="43" r="7" fill="${hi}"/>
-      </g>
-      <path d="M84 74 L74 100 L78 123" stroke="${hi}" stroke-width="8" stroke-linecap="round" fill="none">
-        <animate attributeName="d" values="M84 74 L78 98 L78 123; M84 92 L62 104 L78 123; M84 74 L78 98 L78 123" dur="2.2s" repeatCount="indefinite"/>
-      </path>
-      <path d="M96 74 L106 100 L102 123" stroke="${hi}" stroke-width="8" stroke-linecap="round" fill="none">
-        <animate attributeName="d" values="M96 74 L102 98 L102 123; M96 92 L118 104 L102 123; M96 74 L102 98 L102 123" dur="2.2s" repeatCount="indefinite"/>
-      </path>
-    </svg>`;
+function addShoppingItem() {
+  const name = prompt('Producto a añadir:');
+  if (name && name.trim()) {
+    state.shopping.unshift({ id: 's_' + Date.now(), name: name.trim(), cat: 'Mercadona', done: false });
+    saveState();
+    render();
   }
-  if (type === "push") {
-    return `<svg viewBox="0 0 180 140" width="160" height="125">
-      <rect x="40" y="95" width="100" height="10" rx="4" fill="#303a48"/>
-      <circle cx="52" cy="83" r="9" fill="#9ba7b5"/>
-      <rect x="64" y="80" width="48" height="14" rx="6" fill="${hi}"/>
-      <path d="M112 86 L138 86 L145 118" stroke="#526071" stroke-width="7" stroke-linecap="round" fill="none"/>
-      <g>
-        <animateTransform attributeName="transform" type="translate" values="0,0; 0,-26; 0,0" dur="2s" repeatCount="indefinite"/>
-        <line x1="78" y1="80" x2="78" y2="62" stroke="${hi}" stroke-width="6" stroke-linecap="round"/>
-        <line x1="56" y1="62" x2="100" y2="62" stroke="#f4f6f8" stroke-width="4" stroke-linecap="round"/>
-        <circle cx="54" cy="62" r="6" fill="${hi}"/>
-        <circle cx="102" cy="62" r="6" fill="${hi}"/>
-      </g>
-    </svg>`;
+}
+
+function toggleShopping(idx) {
+  state.shopping[idx].done = !state.shopping[idx].done;
+  saveState();
+  render();
+}
+
+function deleteShopping(idx) {
+  state.shopping.splice(idx, 1);
+  saveState();
+  render();
+}
+
+function logNewWeight() {
+  const val = prompt('Nuevo peso (kg):', state.profile.weight);
+  const kg = parseFloat(val);
+  if (kg && kg > 40) {
+    state.profile.weight = kg;
+    state.weightHistory.push({ date: new Date().toISOString().slice(0, 10), kg });
+    saveState();
+    render();
   }
-  if (type === "pull") {
-    return `<svg viewBox="0 0 180 140" width="160" height="125">
-      <line x1="90" y1="10" x2="90" y2="55" stroke="#526071" stroke-width="2" stroke-dasharray="3"/>
-      <rect x="65" y="102" width="50" height="8" rx="4" fill="#303a48"/>
-      <circle cx="90" cy="48" r="9" fill="#9ba7b5"/>
-      <path d="M77 60 L103 60 L98 98 L82 98 Z" fill="${hi}"/>
-      <g>
-        <animateTransform attributeName="transform" type="translate" values="0,-16; 0,14; 0,-16" dur="2.1s" repeatCount="indefinite"/>
-        <line x1="62" y1="36" x2="118" y2="36" stroke="#f4f6f8" stroke-width="4" stroke-linecap="round"/>
-        <path d="M77 62 L64 36 M103 62 L116 36" stroke="#9ba7b5" stroke-width="5" stroke-linecap="round"/>
-      </g>
-    </svg>`;
+}
+
+function updateProfile(key, val) {
+  state.profile[key] = Number(val);
+  saveState();
+}
+
+function resetAllData() {
+  if (confirm('¿Seguro que quieres restaurar todos los datos por defecto de GaByFiT v5?')) {
+    localStorage.removeItem(STORAGE_KEY);
+    state = structuredClone(DEFAULT_STATE);
+    render();
   }
-  return `<svg viewBox="0 0 180 140" width="160" height="125">
-    <circle cx="90" cy="30" r="10" fill="#9ba7b5"/>
-    <rect x="80" y="42" width="20" height="42" rx="7" fill="#526071"/>
-    <circle cx="77" cy="48" r="6" fill="${hi}"/>
-    <circle cx="103" cy="48" r="6" fill="${hi}"/>
-    <path d="M77 48 L74 72 L52 72" stroke="${hi}" stroke-width="5" stroke-linecap="round" fill="none">
-      <animate attributeName="d" values="M77 48 L74 72 L88 72; M77 48 L74 72 L50 72; M77 48 L74 72 L88 72" dur="2.4s" repeatCount="indefinite"/>
-    </path>
-    <path d="M103 48 L106 72 L128 72" stroke="${hi}" stroke-width="5" stroke-linecap="round" fill="none">
-      <animate attributeName="d" values="M103 48 L106 72 L92 72; M103 48 L106 72 L130 72; M103 48 L106 72 L92 72" dur="2.4s" repeatCount="indefinite"/>
-    </path>
-    <line x1="84" y1="84" x2="82" y2="124" stroke="#526071" stroke-width="7" stroke-linecap="round"/>
-    <line x1="96" y1="84" x2="98" y2="124" stroke="#526071" stroke-width="7" stroke-linecap="round"/>
-  </svg>`;
 }
 
-function showExerciseGuide(name) {
-  const meta = EXERCISE_META[name] || { rest: 90, muscle: "Musculatura general", type: "rehab", tips: "Controla la fase excéntrica (bajada) en 2-3 segundos y evita dolor articular agudo." };
-  openModal(name, `
-    <div class="svg-stage">
-      ${buildExerciseSVG(meta.type)}
-      <div class="chip" style="display:inline-block;color:var(--accent)">Músculo: ${esc(meta.muscle)} · Descanso: ${meta.rest}s</div>
-    </div>
-    <div class="guide-tips"><b>Clave técnica y protección articular:</b><br>${esc(meta.tips)}</div>
-  `, () => true, true);
-}
-
-// RENDER ENTRENO
-function renderWorkout() {
-  let w = workoutFor(workoutDate);
-  $("#workoutDate").textContent = new Date(workoutDate + "T12:00:00").toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" });
-  $("#workoutWeekday").textContent = DAYS[weekday(workoutDate)];
-  $("#workoutPicker").value = workoutDate;
-  $("#headerDate").textContent = new Date().toLocaleDateString("es-ES", { day: "numeric", month: "short" });
-
-  $("#workoutList").innerHTML = w.exercises.length ? w.exercises.map((e, i) => {
-    const meta = EXERCISE_META[e.name] || { rest: 90 };
-    const last = lastExercise(e.name, workoutDate);
-    const prevTxt = last?.sets?.[0]?.weight ? `Anterior: ${last.sets[0].weight} kg × ${last.sets[0].reps}` : "";
-    return `<article class="exercise-card">
-      <div class="row between">
-        <div>
-          <div class="row gap-sm">
-            <h4>${esc(e.name)}</h4>
-            <button class="info-btn" data-guide-ex="${esc(e.name)}" title="Ver técnica">i</button>
-          </div>
-          <span class="rest-pill">⏱️ Descanso: ${meta.rest}s ${prevTxt ? "· " + prevTxt : ""}</span>
-        </div>
-        <button class="remove" data-remove-ex="${i}">×</button>
-      </div>
-      <div class="exercise-row header"><label>Serie</label><label>Peso kg</label><label>Reps</label><label>Hecho</label><span></span></div>
-      ${e.sets.map((s, j) => `
-        <div class="exercise-row ${s.done ? "completed" : ""}">
-          <span class="set-num">${j + 1}</span>
-          <input type="number" min="0" step=".5" value="${s.weight}" data-ex="${i}" data-set="${j}" data-field="weight">
-          <input type="number" min="0" value="${s.reps}" data-ex="${i}" data-set="${j}" data-field="reps">
-          <button class="set-check ${s.done ? "done" : ""}" data-toggle-set="${i}:${j}">✓</button>
-          <button class="remove" data-remove-set="${i}:${j}">×</button>
-        </div>
-      `).join("")}
-      <button class="text-btn" data-add-set="${i}">＋ Añadir serie</button>
-    </article>`;
-  }).join("") : '<div class="empty">Día de descanso o cardio suave. Añade ejercicios si vas a entrenar.</div>';
-
-  let doneSets = 0, vol = 0;
-  w.exercises.forEach(e => e.sets.forEach(s => {
-    if (s.done) doneSets++;
-    vol += Number(s.weight || 0) * Number(s.reps || 0);
-  }));
-  $("#statExercises").textContent = w.exercises.length;
-  $("#statSets").textContent = doneSets;
-  $("#statVolume").textContent = fmt(vol);
-
-  // Semáforo rehabilitación
-  const sh = w.rehab?.shoulder ?? 0, el = w.rehab?.elbow ?? 0;
-  $("#painShoulder").value = sh; $("#painShoulderVal").textContent = sh;
-  $("#painElbow").value = el; $("#painElbowVal").textContent = el;
-  $("#rehabNote").value = w.rehab?.note || "";
-  const maxPain = Math.max(sh, el);
-  const badge = $("#rehabStatusBadge");
-  badge.className = "badge " + (maxPain === 0 ? "ok" : maxPain <= 3 ? "ok" : maxPain <= 6 ? "warn" : "bad");
-  badge.textContent = maxPain === 0 ? "🟢 Sin dolor" : maxPain <= 3 ? "🟢 Molestia leve" : maxPain <= 6 ? "🟡 Precaución" : "🔴 Dolor alto";
-
-  $("#routineSummary").innerHTML = DAYS.map((d, i) => `<div class="routine-day"><b>${d}</b>${(data.routine[i] || []).length ? data.routine[i].map(esc).join(", ") : "Descanso"}</div>`).join("");
-}
-
-function saveWorkout() {
-  let w = workoutFor(workoutDate);
-  w.rehab = {
-    shoulder: Number($("#painShoulder").value || 0),
-    elbow: Number($("#painElbow").value || 0),
-    note: $("#rehabNote").value.trim()
-  };
-  data.workouts[workoutDate] = w;
-  persist();
-  renderWorkout();
-  toast("Entrenamiento y control fisio guardados");
-}
-
-$("#painShoulder").oninput = e => { $("#painShoulderVal").textContent = e.target.value; };
-$("#painElbow").oninput = e => { $("#painElbowVal").textContent = e.target.value; };
-
-$("#workoutList").addEventListener("change", e => {
-  let t = e.target;
-  if (!t.dataset.ex) return;
-  let w = workoutFor(workoutDate);
-  w.exercises[+t.dataset.ex].sets[+t.dataset.set][t.dataset.field] = Number(t.value);
-  data.workouts[workoutDate] = w;
-  persist();
-  renderWorkout();
+// Init
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
 });
 
-$("#workoutList").addEventListener("click", e => {
-  let t = e.target, w = workoutFor(workoutDate);
-  if (t.dataset.guideEx) { showExerciseGuide(t.dataset.guideEx); return; }
-  if (t.dataset.toggleSet) {
-    let [i, j] = t.dataset.toggleSet.split(":").map(Number);
-    let set = w.exercises[i].sets[j];
-    set.done = !set.done;
-    data.workouts[workoutDate] = w;
-    persist();
-    renderWorkout();
-    if (set.done) {
-      const exName = w.exercises[i].name;
-      const rest = EXERCISE_META[exName]?.rest || 90;
-      startRestTimer(rest, exName);
-    }
-    return;
-  }
-  if (t.dataset.removeEx !== undefined) w.exercises.splice(+t.dataset.removeEx, 1);
-  if (t.dataset.addSet !== undefined) {
-    let a = w.exercises[+t.dataset.addSet];
-    a.sets.push({ ...(a.sets.at(-1) || { weight: 0, reps: 10 }), done: false });
-  }
-  if (t.dataset.removeSet) {
-    let [i, j] = t.dataset.removeSet.split(":").map(Number);
-    w.exercises[i].sets.splice(j, 1);
-  }
-  data.workouts[workoutDate] = w;
-  persist();
-  renderWorkout();
-});
-
-$("#prevWorkout").onclick = () => { workoutDate = shiftDate(workoutDate, -1); renderWorkout(); };
-$("#nextWorkout").onclick = () => { workoutDate = shiftDate(workoutDate, 1); renderWorkout(); };
-$("#todayWorkout").onclick = () => { workoutDate = todayISO(); renderWorkout(); };
-$("#workoutPicker").onchange = e => { workoutDate = e.target.value; renderWorkout(); };
-$("#saveWorkout").onclick = saveWorkout;
-
-function openModal(title, html, fn, infoOnly = false) {
-  $("#modalTitle").textContent = title;
-  $("#modalBody").innerHTML = html;
-  $("#modalActions").innerHTML = infoOnly
-    ? `<button class="primary grow" value="cancel">Entendido</button>`
-    : `<button class="secondary grow" value="cancel">Cancelar</button><button class="primary grow" id="modalConfirm" value="default">Guardar</button>`;
-  let dlg = $("#modal");
-  dlg.showModal();
-  if (!infoOnly) {
-    $("#modalConfirm").onclick = e => {
-      e.preventDefault();
-      if (fn() !== false) dlg.close();
-    };
-  }
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
 
-function exerciseOptions() {
-  return Object.entries(EXERCISES).map(([g, arr]) => `<optgroup label="${g}">${arr.map(n => `<option>${esc(n)}</option>`).join("")}</optgroup>`).join("");
-}
-
-$("#addExercise").onclick = () => openModal("Añadir ejercicio", `
-  <label class="field-label">Catálogo por grupo muscular<select id="exerciseChoice">${exerciseOptions()}</select></label>
-  <label class="field-label">O ejercicio propio<input id="exerciseCustom" placeholder="Nombre del ejercicio"></label>
-  <label class="field-label">Series objetivo<input id="exerciseSets" type="number" value="3" min="1"></label>
-`, () => {
-  let n = $("#exerciseCustom").value.trim() || $("#exerciseChoice").value;
-  if (!n) return false;
-  let w = workoutFor(workoutDate), last = lastExercise(n, workoutDate);
-  w.exercises.push({
-    name: n,
-    sets: Array.from({ length: Math.max(1, +$("#exerciseSets").value || 3) }, (_, i) => ({
-      weight: last?.sets?.[i]?.weight ?? last?.sets?.[0]?.weight ?? 0,
-      reps: last?.sets?.[i]?.reps ?? 10,
-      done: false
-    }))
-  });
-  data.workouts[workoutDate] = w;
-  persist();
-  renderWorkout();
-});
-$("#editRoutine").onclick = () => showTab("ajustes");
-
-// RENDER DIETA + TURNO DE NOCHE + AGUA + SUPLEMENTOS
-function renderDiet() {
-  let d = dietFor(dietDate), t = totals(d), g = data.goals;
-  const isNight = d.shift === "night";
-  const sched = MEAL_SCHEDULES[d.shift || "normal"];
-
-  const shiftBtn = $("#shiftToggle");
-  shiftBtn.textContent = isNight ? "🌙 Turno de Noche" : "☀️ Turno Normal";
-  shiftBtn.classList.toggle("night", isNight);
-
-  $("#dietDate").textContent = new Date(dietDate + "T12:00:00").toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" });
-  $("#calorieText").textContent = `${fmt(t.kcal)} / ${fmt(g.calories)} kcal`;
-  $("#calorieBar").style.width = Math.min(100, t.kcal / (g.calories || 1) * 100) + "%";
-  $("#macroTotals").innerHTML = [
-    ["Proteína", t.p, g.protein],
-    ["Hidratos", t.c, g.carbs],
-    ["Grasas", t.f, g.fat]
-  ].map(x => `<span class="chip">${x[0]} ${fmt(x[1])}/${x[2]} g</span>`).join("");
-
-  // Agua
-  const waterGoal = g.water || 4000;
-  $("#waterText").textContent = `${fmt(d.water)} / ${fmt(waterGoal)} ml`;
-  $("#waterBar").style.width = Math.min(100, d.water / waterGoal * 100) + "%";
-
-  // Suplementos
-  $("#suppList").innerHTML = SUPPLEMENTS.map(s => {
-    const chk = !!d.supps[s.id];
-    return `<label class="supp-item ${chk ? "checked" : ""}">
-      <input type="checkbox" data-supp="${s.id}" ${chk ? "checked" : ""}>
-      <div><b>${esc(s.name)}</b><small>${esc(s.note)}</small></div>
-    </label>`;
-  }).join("");
-
-  // Comidas con horarios, check y ficha de receta
-  $("#mealList").innerHTML = MEALS.map(m => {
-    const info = sched[m];
-    const isDone = !!d.doneMeals[m];
-    const items = d.meals[m] || [];
-    const mealKcal = items.reduce((acc, x) => {
-      let f = foodByName(x.name);
-      return acc + (f ? f.kcal * x.grams / 100 : 0);
-    }, 0);
-
-    return `<article class="meal-card ${isDone ? "meal-done" : ""}">
-      <div class="row between">
-        <div>
-          <div class="row gap-sm">
-            <h4>${esc(info.title)}</h4>
-            <button class="info-btn" data-recipe-meal="${m}" title="Ver receta / preparación">i</button>
-          </div>
-          <div class="meal-time">🕒 ${esc(info.time)} ${mealKcal > 0 ? `· ${fmt(mealKcal)} kcal` : ""}</div>
-        </div>
-        <div class="row gap-sm">
-          <button class="check-btn ${isDone ? "done" : ""}" data-done-meal="${m}">${isDone ? "✓ Hecho" : "Marcar"}</button>
-          <button class="text-btn" data-add-meal="${m}">＋ Añadir</button>
-        </div>
-      </div>
-      ${items.map((x, i) => {
-        let f = foodByName(x.name), k = f ? f.kcal * x.grams / 100 : 0;
-        return `<div class="meal-food"><span>${esc(x.name)} · ${x.grams} g <small>${fmt(k)} kcal</small></span><button data-remove-food="${m}:${i}">×</button></div>`;
-      }).join("") || '<p class="muted small" style="margin:8px 0">Sin alimentos en esta toma.</p>'}
-      <div class="meal-actions">
-        <button data-change-meal="${m}">🔄 Cambiar plato</button>
-      </div>
-    </article>`;
-  }).join("");
-}
-
-$("#shiftToggle").onclick = () => {
-  let d = dietFor(dietDate);
-  d.shift = d.shift === "night" ? "normal" : "night";
-  data.diets[dietDate] = d;
-  persist();
-  renderDiet();
-  toast(d.shift === "night" ? "Modo Turno de Noche activado" : "Modo Turno Normal activado");
-};
-
-$$("[data-water]").forEach(btn => {
-  btn.onclick = () => {
-    let d = dietFor(dietDate);
-    d.water = (d.water || 0) + Number(btn.dataset.water);
-    data.diets[dietDate] = d;
-    persist();
-    renderDiet();
-  };
-});
-
-$("#resetWater").onclick = () => {
-  let d = dietFor(dietDate);
-  d.water = 0;
-  data.diets[dietDate] = d;
-  persist();
-  renderDiet();
-};
-
-$("#suppList").onchange = e => {
-  const id = e.target.dataset.supp;
-  if (!id) return;
-  let d = dietFor(dietDate);
-  d.supps[id] = e.target.checked;
-  data.diets[dietDate] = d;
-  persist();
-  renderDiet();
-};
-
-function showRecipeGuide(mealKey) {
-  const guides = MEAL_GUIDES[mealKey] || [];
-  const sched = MEAL_SCHEDULES[dietFor(dietDate).shift || "normal"][mealKey];
-  openModal(`Preparación · ${sched.title}`, guides.map(g => `
-    <div class="guide-tips">
-      <b>${esc(g.name)}</b><br>${esc(g.tips)}
-    </div>
-  `).join(""), () => true, true);
-}
-
-$("#prevDiet").onclick = () => { dietDate = shiftDate(dietDate, -1); renderDiet(); };
-$("#nextDiet").onclick = () => { dietDate = shiftDate(dietDate, 1); renderDiet(); };
-$("#dietToday").onclick = () => { dietDate = todayISO(); renderDiet(); };
-$("#saveDiet").onclick = () => { persist(); toast("Dieta guardada"); };
-
-$("#mealList").addEventListener("click", e => {
-  let t = e.target;
-  if (t.dataset.recipeMeal) { showRecipeGuide(t.dataset.recipeMeal); return; }
-  if (t.dataset.doneMeal) {
-    let d = dietFor(dietDate);
-    d.doneMeals[t.dataset.doneMeal] = !d.doneMeals[t.dataset.doneMeal];
-    data.diets[dietDate] = d;
-    persist();
-    renderDiet();
-    return;
-  }
-  if (t.dataset.addMeal) addFoodTo(t.dataset.addMeal);
-  if (t.dataset.removeFood) {
-    let [m, i] = t.dataset.removeFood.split(":");
-    let d = dietFor(dietDate);
-    d.meals[m].splice(+i, 1);
-    data.diets[dietDate] = d;
-    persist();
-    renderDiet();
-  }
-  if (t.dataset.changeMeal) changeMeal(t.dataset.changeMeal);
-});
-
-$("#addFood").onclick = () => addFoodTo("Comida");
-
-function addFoodTo(meal) {
-  const sorted = [...allFoods()].sort((a, b) => a.name.localeCompare(b.name, "es"));
-  openModal("Añadir alimento", `
-    <label class="field-label">Alimento<select id="foodChoice">${sorted.map(f => `<option>${esc(f.name)}</option>`).join("")}</select></label>
-    <label class="field-label">Cantidad en gramos<input id="foodGrams" type="number" value="100" min="1"></label>
-    <div id="foodPreview" class="muted small"></div>
-  `, () => {
-    let n = $("#foodChoice").value, g = Number($("#foodGrams").value);
-    if (!g) return false;
-    let d = dietFor(dietDate);
-    d.meals[meal].push({ name: n, grams: g });
-    data.diets[dietDate] = d;
-    persist();
-    renderDiet();
-  });
-  $("#foodChoice").onchange = $("#foodGrams").oninput = () => {
-    let f = foodByName($("#foodChoice").value), g = +$("#foodGrams").value || 0;
-    if (f) $("#foodPreview").textContent = `${fmt(f.kcal * g / 100)} kcal · P ${fmt(f.p * g / 100)} g · HC ${fmt(f.c * g / 100)} g · G ${fmt(f.f * g / 100)} g`;
-  };
-  $("#foodChoice").dispatchEvent(new Event("change"));
-}
-
-// CAMBIAR PLATO INTELIGENTE POR TOMA
-function changeMeal(meal) {
-  let d = dietFor(dietDate), old = d.meals[meal] || [];
-  let options = MEAL_ALTERNATIVES[meal] || MEAL_ALTERNATIVES.Comida;
-  let currentNames = old.map(x => x.name);
-  let alt = options.find(opt => !opt.some(([n]) => currentNames.includes(n))) || options[0];
-
-  let oldKcal = old.reduce((a, x) => { let f = foodByName(x.name); return a + (f ? f.kcal * x.grams / 100 : 0); }, 0);
-  let baseKcal = alt.reduce((a, [n, g]) => { let f = foodByName(n); return a + (f ? f.kcal * g / 100 : 0); }, 0);
-  let factor = (oldKcal > 50 && baseKcal > 0) ? oldKcal / baseKcal : 1;
-
-  let out = alt.map(([n, g]) => ({ name: n, grams: Math.max(5, Math.round(g * factor)) }));
-  let newKcal = out.reduce((a, x) => { let f = foodByName(x.name); return a + (f ? f.kcal * x.grams / 100 : 0); }, 0);
-
-  openModal("Cambiar plato", `
-    <p class="muted small">Alternativa real para <b>${esc(MEAL_SCHEDULES[d.shift || "normal"][meal].title)}</b> ajustada a tus calorías:</p>
-    <div>${out.map(x => `<p style="margin:5px 0"><b>${esc(x.name)}</b> · ${x.grams} g</p>`).join("")}</div>
-    <p class="chip">Antes: ${fmt(oldKcal)} kcal · Después: ${fmt(newKcal)} kcal</p>
-  `, () => {
-    d.meals[meal] = out;
-    data.diets[dietDate] = d;
-    persist();
-    renderDiet();
-  });
-}
-
-$("#copyMenu").onclick = () => openModal("Copiar menú", `
-  <label class="field-label">Copiar desde el día<input type="date" id="copyDate" value="${shiftDate(dietDate, -1)}"></label>
-`, () => {
-  let from = $("#copyDate").value;
-  if (!data.diets[from]) { toast("No hay menú guardado en esa fecha"); return false; }
-  let copy = JSON.parse(JSON.stringify(data.diets[from]));
-  copy.doneMeals = {}; copy.water = 0; copy.supps = {};
-  data.diets[dietDate] = copy;
-  persist();
-  renderDiet();
-  toast("Menú copiado");
-});
-
-$("#cloneWeek").onclick = () => openModal("Clonar semana", `
-  <p class="muted small">Copia los 7 días de la semana anterior a la semana de la fecha seleccionada (${dietDate}).</p>
-`, () => {
-  let startTarget = shiftDate(dietDate, -weekday(dietDate));
-  let copied = 0;
-  for (let i = 0; i < 7; i++) {
-    let target = shiftDate(startTarget, i);
-    let source = shiftDate(target, -7);
-    if (data.diets[source]) {
-      let c = JSON.parse(JSON.stringify(data.diets[source]));
-      c.doneMeals = {}; c.water = 0; c.supps = {};
-      data.diets[target] = c;
-      copied++;
-    }
-  }
-  if (!copied) { toast("No hay menús en la semana anterior para clonar"); return false; }
-  persist();
-  renderDiet();
-  toast(`Semana clonada (${copied} días copiados)`);
-});
-
-function generateFor(date) {
-  let g = data.goals;
-  let meals = {
-    Desayuno: [["Pan integral", 60], ["Jamón serrano", 45], ["Tomate", 60], ["Leche desnatada", 200]],
-    Almuerzo: [["Pan integral", 55], ["Pechuga de pollo", 110], ["Pimiento", 80], ["Tomate", 70], ["AOVE", 5]],
-    Comida:   [["Pechuga de pollo", 180], ["Arroz basmati seco", 70], ["Pimiento", 100], ["Tomate triturado", 100], ["AOVE", 7]],
-    Merienda: [["Yogur griego natural 0%", 250], ["Manzana", 150], ["Nueces", 15]],
-    Cena:     [["Filete de dorada", 165], ["Calabacín", 200], ["Patata", 140], ["AOVE", 7], ["Yogur griego natural 0%", 120]]
-  };
-  let baseKcal = Object.values(meals).flat().reduce((s, [n, gr]) => {
-    let f = foodByName(n);
-    return s + (f ? f.kcal * gr / 100 : 0);
-  }, 0);
-  let factor = g.calories > 0 ? g.calories / baseKcal : 1;
-  let out = {};
-  for (const m of MEALS) {
-    out[m] = meals[m].map(([n, gr]) => ({ name: n, grams: Math.max(5, Math.round(gr * factor)) }));
-  }
-  data.diets[date] = { ...dietFor(date), meals: out, generated: true };
-}
-
-$("#generateMenu").onclick = () => { generateFor(dietDate); persist(); renderDiet(); toast("Menú diario generado"); };
-$("#generateWeek").onclick = () => {
-  let start = shiftDate(dietDate, -weekday(dietDate));
-  for (let i = 0; i < 7; i++) generateFor(shiftDate(start, i));
-  persist();
-  renderDiet();
-  toast("Menús generados para 7 días");
-};
-
-// PESTAÑA 3: EVOLUCIÓN (18 PARÁMETROS FITDAYS)
-function renderEvolution() {
-  const list = [...(data.fitdays || [])].sort((a, b) => a.date.localeCompare(b.date));
-  if (!list.length) return;
-
-  const sel = $("#fitdaysHistorySelect");
-  const prevVal = sel.value;
-  sel.innerHTML = [...list].reverse().map((m, idx) => `<option value="${list.length - 1 - idx}">${m.date} (${fmtDec(m.weight, 2)} kg)</option>`).join("");
-  if (prevVal && list[prevVal]) sel.value = prevVal;
-
-  const current = list[Number(sel.value || list.length - 1)];
-  $("#evoWeight").textContent = `${fmtDec(current.weight, 2)} kg`;
-  $("#evoVisceral").textContent = fmtDec(current.visceralFat, 1);
-  $("#evoMuscle").textContent = `${fmtDec(current.muscleMass, 1)} kg`;
-  $("#evoDateLabel").textContent = `Medición seleccionada: ${current.date} ${current.time || ""}`;
-
-  // Mini gráfico SVG de evolución de peso y grasa visceral
-  if (list.length === 1) {
-    $("#evoChart").innerHTML = `<p class="muted small center" style="margin:6px 0">Añade tu próxima medición de Fitdays para ver la gráfica de tendencia.</p>`;
-  } else {
-    const wVals = list.map(x => x.weight);
-    const minW = Math.min(...wVals) - 1, maxW = Math.max(...wVals) + 1;
-    const pts = list.map((x, i) => {
-      const px = 20 + (i / (list.length - 1)) * 260;
-      const py = 70 - ((x.weight - minW) / (maxW - minW || 1)) * 50;
-      return `${px},${py}`;
-    }).join(" ");
-    $("#evoChart").innerHTML = `<svg viewBox="0 0 300 85" width="100%" height="85">
-      <polyline fill="none" stroke="#b6f36b" stroke-width="3" points="${pts}"/>
-      ${list.map((x, i) => {
-        const px = 20 + (i / (list.length - 1)) * 260;
-        const py = 70 - ((x.weight - minW) / (maxW - minW || 1)) * 50;
-        return `<circle cx="${px}" cy="${py}" r="4" fill="#b6f36b"/><text x="${px}" y="${py - 8}" fill="#f4f6f8" font-size="9" text-anchor="middle">${x.weight}</text>`;
-      }).join("")}
-    </svg>`;
-  }
-
-  const cards = [
-    { label: "Peso", val: `${fmtDec(current.weight, 2)} kg`, tag: current.weight > 85 ? "Alto" : "OK", cls: current.weight > 85 ? "warn" : "ok" },
-    { label: "IMC", val: fmtDec(current.bmi, 1), tag: current.bmi >= 25 ? "Alto" : "Estándar", cls: current.bmi >= 25 ? "bad" : "ok" },
-    { label: "Grasa corporal", val: `${fmtDec(current.bodyFatPct, 1)}%`, tag: current.bodyFatPct > 20 ? "Alto" : "Estándar", cls: current.bodyFatPct > 20 ? "bad" : "ok" },
-    { label: "Masa grasa", val: `${fmtDec(current.fatMass, 1)} kg`, tag: "Control", cls: "warn" },
-    { label: "Ritmo muscular", val: `${fmtDec(current.muscleRatePct, 1)}%`, tag: "Excelente", cls: "ok" },
-    { label: "Masa muscular", val: `${fmtDec(current.muscleMass, 1)} kg`, tag: "Excelente", cls: "ok" },
-    { label: "Músculo esquelético", val: `${fmtDec(current.skeletalMusclePct, 1)}%`, tag: "Estándar", cls: "ok" },
-    { label: "Masa ósea", val: `${fmtDec(current.boneMass, 1)} kg`, tag: "Registro", cls: "ok" },
-    { label: "Proteína %", val: `${fmtDec(current.proteinPct, 1)}%`, tag: "Excelente", cls: "ok" },
-    { label: "Masa proteica", val: `${fmtDec(current.proteinMass, 1)} kg`, tag: "Excelente", cls: "ok" },
-    { label: "Agua corporal", val: `${fmtDec(current.bodyWaterPct, 1)}%`, tag: "Estándar", cls: "ok" },
-    { label: "Peso del agua", val: `${fmtDec(current.waterWeight, 1)} kg`, tag: "Estándar", cls: "ok" },
-    { label: "Grasa subcutánea", val: `${fmtDec(current.subcutaneousFatPct, 1)}%`, tag: "Control", cls: "warn" },
-    { label: "Grasa visceral", val: fmtDec(current.visceralFat, 1), tag: current.visceralFat >= 10 ? "Alto" : "Estándar", cls: current.visceralFat >= 10 ? "bad" : "ok" },
-    { label: "Edad del cuerpo", val: `${current.bodyAge} años`, tag: current.bodyAge > 41 ? "Alto" : "OK", cls: current.bodyAge > 41 ? "warn" : "ok" },
-    { label: "TMB (Metabolismo)", val: `${fmt(current.bmr)} kcal`, tag: "Basal", cls: "ok" },
-    { label: "Peso libre grasa", val: `${fmtDec(current.fatFreeMass, 1)} kg`, tag: "Magro", cls: "ok" },
-    { label: "Peso ideal Fitdays", val: `${fmtDec(current.idealWeight, 1)} kg`, tag: "Meta", cls: "ok" }
-  ];
-
-  $("#fitdaysGrid").innerHTML = cards.map(c => `
-    <div class="fd-card">
-      <small>${c.label}</small>
-      <b>${c.val}</b>
-      <span class="fd-tag ${c.cls}">${c.tag}</span>
-    </div>
-  `).join("");
-}
-
-$("#fitdaysHistorySelect").onchange = renderEvolution;
-
-$("#importFitdaysBtn").onclick = () => openModal("Nueva medición Fitdays", `
-  <p class="muted small">Pega aquí el bloque JSON que te genere a partir de tu pantallazo de Fitdays:</p>
-  <textarea id="fitdaysJsonInput" rows="7" placeholder='{"date":"2026-12-21","weight":101.2,...}'></textarea>
-`, () => {
-  try {
-    const obj = JSON.parse($("#fitdaysJsonInput").value.trim());
-    if (!obj.date || !obj.weight) throw Error();
-    data.fitdays = (data.fitdays || []).filter(x => x.date !== obj.date);
-    data.fitdays.push(obj);
-    persist();
-    renderEvolution();
-    toast("Medición de Fitdays añadida");
-  } catch (e) {
-    toast("Formato JSON no válido");
-    return false;
-  }
-});
-
-// COMPRA Y AJUSTES
-function renderShopping() {
-  let dates = [];
-  if (shoppingRange === "today") dates = [todayISO()];
-  else if (shoppingRange === "7") dates = Array.from({ length: 7 }, (_, i) => shiftDate(todayISO(), i));
-  else {
-    let start = shiftDate(todayISO(), -weekday(todayISO()));
-    dates = Array.from({ length: 7 }, (_, i) => shiftDate(start, i));
-  }
-  let map = {};
-  dates.forEach(d => {
-    let day = data.diets[d];
-    if (day) Object.values(day.meals || {}).flat().forEach(x => map[x.name] = (map[x.name] || 0) + Number(x.grams || 0));
-  });
-  let items = Object.entries(map).sort((a, b) => a[0].localeCompare(b[0], "es"));
-  let extras = data.shoppingExtras || [];
-  $("#shoppingCount").textContent = `${items.length + extras.length} productos`;
-  $("#shoppingList").innerHTML = [
-    ...items.map(([n, g]) => ({ name: n, qty: quantity(g), id: "food:" + n })),
-    ...extras.map((x, i) => ({ name: x.name, qty: x.qty || "", id: "extra:" + i }))
-  ].map(x => `<label class="shopping-item ${data.shoppingChecked.includes(x.id) ? "checked" : ""}">
-    <input type="checkbox" data-shop="${esc(x.id)}" ${data.shoppingChecked.includes(x.id) ? "checked" : ""}>
-    <span>${esc(x.name)}</span>
-    <small>${x.qty}</small>
-  </label>`).join("") || '<div class="empty">No hay alimentos en los menús de este periodo.</div>';
-}
-
-function quantity(g) { return g >= 1000 ? (g / 1000).toLocaleString("es-ES", { maximumFractionDigits: 2 }) + " kg" : fmt(g) + " g"; }
-$("#shoppingRange").onclick = e => {
-  if (e.target.dataset.range) {
-    shoppingRange = e.target.dataset.range;
-    $$('#shoppingRange button').forEach(b => b.classList.toggle("selected", b === e.target));
-    renderShopping();
-  }
-};
-$("#refreshShopping").onclick = renderShopping;
-$("#shoppingList").onchange = e => {
-  let id = e.target.dataset.shop;
-  if (!id) return;
-  data.shoppingChecked = data.shoppingChecked.filter(x => x !== id);
-  if (e.target.checked) data.shoppingChecked.push(id);
-  persist();
-  renderShopping();
-};
-$("#addExtra").onclick = () => openModal("Añadir artículo", `
-  <label class="field-label">Artículo<input id="extraName"></label>
-  <label class="field-label">Cantidad (opcional)<input id="extraQty"></label>
-`, () => {
-  let n = $("#extraName").value.trim();
-  if (!n) return false;
-  data.shoppingExtras.push({ name: n, qty: $("#extraQty").value });
-  persist();
-  renderShopping();
-});
-
-function renderSettings() {
-  let g = data.goals;
-  $("#goalCalories").value = g.calories;
-  $("#goalProtein").value = g.protein;
-  $("#goalCarbs").value = g.carbs;
-  $("#goalFat").value = g.fat;
-  $("#goalWater").value = g.water || 4000;
-  $("#routineEditor").innerHTML = DAYS.map((d, i) => `
-    <div class="routine-edit-day">
-      <b>${d}</b>
-      <select multiple data-routine="${i}" size="4">
-        ${Object.entries(EXERCISES).map(([group, arr]) => `<optgroup label="${group}">${arr.map(n => `<option ${((data.routine[i] || []).includes(n)) ? "selected" : ""}>${esc(n)}</option>`).join("")}</optgroup>`).join("")}
-      </select>
-    </div>
-  `).join("");
-  $("#customFoodsList").innerHTML = (data.customFoods || []).map(f => `<div class="meal-food">${esc(f.name)} <span class="tag">${f.kcal} kcal/100 g</span></div>`).join("") || '<p class="muted small">Aún no has creado alimentos propios.</p>';
-}
-
-$("#saveGoals").onclick = () => {
-  data.goals = {
-    calories: +$("#goalCalories").value || 0,
-    protein: +$("#goalProtein").value || 0,
-    carbs: +$("#goalCarbs").value || 0,
-    fat: +$("#goalFat").value || 0,
-    water: +$("#goalWater").value || 4000
-  };
-  persist();
-  toast("Objetivos guardados");
-};
-
-$("#saveRoutine").onclick = () => {
-  data.routine = {};
-  $$("[data-routine]").forEach(s => data.routine[s.dataset.routine] = [...s.selectedOptions].map(o => o.value));
-  persist();
-  renderSettings();
-  renderWorkout();
-  toast("Rutina semanal guardada");
-};
-
-$("#customFood").onclick = () => openModal("Crear alimento", `
-  <label class="field-label">Nombre<input id="cfName"></label>
-  <div class="form-grid">
-    ${[["cfK", "Calorías"], ["cfP", "Proteínas"], ["cfC", "Hidratos"], ["cfF", "Grasas"]].map(([id, l]) => `<label>${l} / 100 g<input id="${id}" type="number" min="0" step=".1"></label>`).join("")}
-  </div>
-`, () => {
-  let name = $("#cfName").value.trim();
-  if (!name) return false;
-  data.customFoods.push({ name, kcal: +$("#cfK").value || 0, p: +$("#cfP").value || 0, c: +$("#cfC").value || 0, f: +$("#cfF").value || 0, group: "Personalizados" });
-  persist();
-  renderSettings();
-});
-
-$("#exportData").onclick = () => {
-  let blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }), a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = `GaByFiT-backup-${todayISO()}.json`;
-  a.click();
-  URL.revokeObjectURL(a.href);
-  $("#backupStatus").textContent = "Copia exportada.";
-};
-$("#importData").onclick = () => $("#importFile").click();
-$("#importFile").onchange = async e => {
-  let f = e.target.files[0];
-  if (!f) return;
-  try {
-    pendingImport = JSON.parse(await f.text());
-    if (!pendingImport || typeof pendingImport !== "object") throw Error();
-    $("#importOptions").classList.remove("hidden");
-    $("#backupStatus").textContent = "Archivo listo para importar.";
-  } catch (err) {
-    toast("El archivo JSON no es válido");
-  }
-};
-$("#replaceImport").onclick = () => {
-  if (!pendingImport) return;
-  data = { ...fresh(), ...pendingImport };
-  persist();
-  pendingImport = null;
-  $("#importOptions").classList.add("hidden");
-  renderSettings();
-  toast("Datos reemplazados");
-};
-$("#mergeImport").onclick = () => {
-  if (!pendingImport) return;
-  let p = pendingImport;
-  data = {
-    ...data, ...p,
-    goals: { ...data.goals, ...p.goals },
-    routine: { ...data.routine, ...p.routine },
-    workouts: { ...data.workouts, ...p.workouts },
-    diets: { ...data.diets, ...p.diets },
-    customFoods: [...data.customFoods, ...(p.customFoods || []).filter(f => !data.customFoods.some(x => x.name === f.name))],
-    shoppingExtras: [...data.shoppingExtras, ...(p.shoppingExtras || [])],
-    shoppingChecked: [...new Set([...data.shoppingChecked, ...(p.shoppingChecked || [])])]
-  };
-  persist();
-  pendingImport = null;
-  $("#importOptions").classList.add("hidden");
-  renderSettings();
-  toast("Datos combinados");
-};
-
-function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
-function toast(msg) {
-  let el = document.createElement("div");
-  el.textContent = msg;
-  Object.assign(el.style, { position: "fixed", bottom: "110px", left: "50%", transform: "translateX(-50%)", background: "#222b37", border: "1px solid #b6f36b", color: "#f4f6f8", padding: "10px 16px", borderRadius: "12px", zIndex: 40, fontSize: "13px", boxShadow: "0 5px 25px #000a" });
-  document.body.append(el);
-  setTimeout(() => el.remove(), 2400);
-}
-
-renderWorkout();
-renderDiet();
-renderEvolution();
-renderSettings();
-renderShopping();
-
-if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
-}
+checkApplePayShortcut();
+render();
