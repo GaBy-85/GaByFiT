@@ -13,60 +13,295 @@
   <title>GaByFiT</title>
 </head>
 <body>
-  <header class="topbar"><div><div class="eyebrow">TU PROGRESO, A TU MANERA</div><h1>GaBy<span>FiT</span></h1></div><div class="date-chip" id="headerDate"></div></header>
+  <header class="topbar">
+    <div>
+      <div class="eyebrow">TU PROGRESO, A TU MANERA</div>
+      <h1>GaBy<span>FiT</span></h1>
+    </div>
+    <div class="row gap">
+      <button class="icon-btn small-btn" id="notifyBtn" title="Activar avisos al reloj">🔔</button>
+      <div class="date-chip" id="headerDate"></div>
+    </div>
+  </header>
+
   <main>
+    <!-- PESTAÑA 1: ENTRENO -->
     <section id="tab-entreno" class="tab active">
-      <div class="section-head"><div><div class="eyebrow">FUERZA Y PROGRESO</div><h2>Entreno</h2></div><button class="secondary" id="todayWorkout">Hoy</button></div>
-      <div class="panel">
-        <div class="row between"><button class="icon-btn" id="prevWorkout">‹</button><div class="center"><strong id="workoutDate"></strong><small id="workoutWeekday"></small></div><button class="icon-btn" id="nextWorkout">›</button></div>
-        <input type="date" id="workoutPicker" class="date-input">
-        <div class="stats"><div><b id="statExercises">0</b><small>Ejercicios</small></div><div><b id="statSets">0</b><small>Series</small></div><div><b id="statVolume">0</b><small>Volumen kg</small></div></div>
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">FUERZA Y READAPTACIÓN</div>
+          <h2>Entreno</h2>
+        </div>
+        <button class="secondary" id="todayWorkout">Hoy</button>
       </div>
-      <div class="section-head compact"><h3>Sesión del día</h3><button class="text-btn" id="addExercise">＋ Añadir</button></div>
+
+      <div class="panel">
+        <div class="row between">
+          <button class="icon-btn" id="prevWorkout">‹</button>
+          <div class="center">
+            <strong id="workoutDate"></strong>
+            <small id="workoutWeekday"></small>
+          </div>
+          <button class="icon-btn" id="nextWorkout">›</button>
+        </div>
+        <input type="date" id="workoutPicker" class="date-input">
+        <div class="stats">
+          <div><b id="statExercises">0</b><small>Ejercicios</small></div>
+          <div><b id="statSets">0</b><small>Series hechas</small></div>
+          <div><b id="statVolume">0</b><small>Volumen kg</small></div>
+        </div>
+      </div>
+
+      <div class="section-head compact">
+        <h3>Sesión del día</h3>
+        <button class="text-btn" id="addExercise">＋ Añadir</button>
+      </div>
       <div id="workoutList"></div>
+
+      <!-- SEMÁFORO DE REHABILITACIÓN -->
+      <div class="panel rehab-panel">
+        <div class="row between">
+          <h3>🩺 Semáforo Fisio (Hombro y Codo)</h3>
+          <span class="badge" id="rehabStatusBadge">Sin registrar</span>
+        </div>
+        <p class="muted small">Registra molestia (0 = sin dolor, 10 = dolor agudo) para control de evolución.</p>
+        <div class="rehab-grid">
+          <label>Hombro (Supraespinoso): <b id="painShoulderVal">0</b>/10
+            <input type="range" id="painShoulder" min="0" max="10" value="0">
+          </label>
+          <label>Codo (Tendón distal): <b id="painElbowVal">0</b>/10
+            <input type="range" id="painElbow" min="0" max="10" value="0">
+          </label>
+        </div>
+        <input type="text" id="rehabNote" class="field" placeholder="Nota rápida (ej. tirantez en press inclinado, goma bien...)">
+      </div>
+
       <button class="primary full" id="saveWorkout">Guardar entrenamiento</button>
-      <div class="panel"><div class="row between"><h3>Plantilla semanal</h3><button class="text-btn" id="editRoutine">Editar</button></div><div id="routineSummary" class="routine-grid"></div></div>
+
+      <div class="panel">
+        <div class="row between">
+          <h3>Plantilla semanal</h3>
+          <button class="text-btn" id="editRoutine">Editar</button>
+        </div>
+        <div id="routineSummary" class="routine-grid"></div>
+      </div>
     </section>
 
+    <!-- PESTAÑA 2: DIETA -->
     <section id="tab-dieta" class="tab">
-      <div class="section-head"><div><div class="eyebrow">NUTRICIÓN DIARIA</div><h2>Dieta</h2></div><button class="secondary" id="generateMenu">Generar menú</button></div>
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">NUTRICIÓN Y TURNOS</div>
+          <h2>Dieta</h2>
+        </div>
+        <button class="shift-toggle" id="shiftToggle">☀️ Turno Normal</button>
+      </div>
+
       <div class="panel">
-        <div class="row between"><button class="icon-btn" id="prevDiet">‹</button><strong id="dietDate"></strong><button class="icon-btn" id="nextDiet">›</button></div>
-        <div class="row between"><button class="text-btn" id="dietToday">Hoy</button><button class="text-btn" id="copyMenu">Copiar menú de otro día</button></div>
+        <div class="row between">
+          <button class="icon-btn" id="prevDiet">‹</button>
+          <strong id="dietDate"></strong>
+          <button class="icon-btn" id="nextDiet">›</button>
+        </div>
+        <div class="row between wrap gap-sm" style="margin-top:8px">
+          <button class="text-btn" id="dietToday">Hoy</button>
+          <button class="text-btn" id="copyMenu">Copiar día</button>
+          <button class="text-btn" id="cloneWeek">Clonar semana</button>
+        </div>
         <div class="macro-progress">
-          <div class="row between"><b>Objetivo diario</b><span id="calorieText">0 / 0 kcal</span></div><div class="progress"><i id="calorieBar"></i></div>
+          <div class="row between">
+            <b>Objetivo diario</b>
+            <span id="calorieText">0 / 0 kcal</span>
+          </div>
+          <div class="progress"><i id="calorieBar"></i></div>
           <div class="macro-chips" id="macroTotals"></div>
         </div>
       </div>
-      <div class="row between section-head compact"><h3>Comidas</h3><button class="text-btn" id="addFood">＋ Añadir alimento</button></div>
+
+      <!-- HIDRATACIÓN Y SUPLEMENTACIÓN -->
+      <div class="panel tracker-panel">
+        <div class="row between">
+          <h3>💧 Hidratación</h3>
+          <b id="waterText" class="accent-text">0 / 4.000 ml</b>
+        </div>
+        <div class="progress"><i id="waterBar"></i></div>
+        <div class="row gap" style="margin-top:10px">
+          <button class="secondary grow" data-water="250">+250 ml</button>
+          <button class="secondary grow" data-water="500">+500 ml</button>
+          <button class="icon-btn small-btn" id="resetWater" title="Reiniciar agua">↺</button>
+        </div>
+
+        <hr class="sep">
+        <h3>💊 Suplementación diaria</h3>
+        <div class="supp-grid" id="suppList"></div>
+      </div>
+
+      <div class="row between section-head compact">
+        <h3>Tomas del día</h3>
+        <button class="text-btn" id="addFood">＋ Añadir alimento</button>
+      </div>
       <div id="mealList"></div>
-      <div class="row gap"><button class="secondary grow" id="generateWeek">Generar 7 días</button><button class="secondary grow" id="saveDiet">Guardar dieta</button></div>
+
+      <div class="row gap">
+        <button class="secondary grow" id="generateMenu">Auto-menú día</button>
+        <button class="secondary grow" id="generateWeek">Generar 7 días</button>
+        <button class="primary grow" id="saveDiet">Guardar</button>
+      </div>
     </section>
 
+    <!-- PESTAÑA 3: EVOLUCIÓN (FITDAYS) -->
+    <section id="tab-evolucion" class="tab">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">BIOIMPEDANCIA FITDAYS</div>
+          <h2>Evolución</h2>
+        </div>
+        <button class="primary" id="importFitdaysBtn">＋ Medición</button>
+      </div>
+
+      <div class="panel">
+        <div class="row between">
+          <div>
+            <small>PESO ACTUAL</small>
+            <b class="big-stat" id="evoWeight">-- kg</b>
+          </div>
+          <div class="center">
+            <small>GRASA VISCERAL</small>
+            <b class="big-stat warn" id="evoVisceral">--</b>
+          </div>
+          <div class="right">
+            <small>MASA MUSCULAR</small>
+            <b class="big-stat ok" id="evoMuscle">-- kg</b>
+          </div>
+        </div>
+        <div id="evoChart" class="chart-box"></div>
+        <p class="muted tiny center" id="evoDateLabel">Última medición: --</p>
+      </div>
+
+      <div class="section-head compact">
+        <h3>18 Parámetros Fitdays</h3>
+        <select id="fitdaysHistorySelect" class="mini-select"></select>
+      </div>
+      <div id="fitdaysGrid" class="fitdays-grid"></div>
+    </section>
+
+    <!-- PESTAÑA 4: COMPRA -->
     <section id="tab-compra" class="tab">
-      <div class="section-head"><div><div class="eyebrow">LISTA INTELIGENTE</div><h2>Compra</h2></div><button class="secondary" id="addExtra">＋ Extra</button></div>
-      <div class="segmented" id="shoppingRange"><button data-range="today" class="selected">Hoy</button><button data-range="7">7 días</button><button data-range="week">Semana actual</button></div>
-      <div class="panel"><div class="row between"><b id="shoppingCount">0 productos</b><button class="text-btn" id="refreshShopping">Actualizar</button></div><p class="muted small">Cantidades sumadas automáticamente desde los menús guardados.</p></div>
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">LISTA INTELIGENTE</div>
+          <h2>Compra</h2>
+        </div>
+        <button class="secondary" id="addExtra">＋ Extra</button>
+      </div>
+      <div class="segmented" id="shoppingRange">
+        <button data-range="today" class="selected">Hoy</button>
+        <button data-range="7">7 días</button>
+        <button data-range="week">Semana actual</button>
+      </div>
+      <div class="panel">
+        <div class="row between">
+          <b id="shoppingCount">0 productos</b>
+          <button class="text-btn" id="refreshShopping">Actualizar</button>
+        </div>
+        <p class="muted small">Cantidades sumadas automáticamente desde los menús guardados.</p>
+      </div>
       <div id="shoppingList"></div>
     </section>
 
+    <!-- PESTAÑA 5: AJUSTES -->
     <section id="tab-ajustes" class="tab">
-      <div class="section-head"><div><div class="eyebrow">CONFIGURACIÓN</div><h2>Ajustes</h2></div></div>
-      <div class="panel"><h3>Objetivos diarios</h3><div class="form-grid">
-        <label>Calorías (kcal)<input type="number" id="goalCalories" min="0"></label>
-        <label>Proteínas (g)<input type="number" id="goalProtein" min="0"></label>
-        <label>Hidratos (g)<input type="number" id="goalCarbs" min="0"></label>
-        <label>Grasas (g)<input type="number" id="goalFat" min="0"></label>
-      </div><button class="primary full" id="saveGoals">Guardar objetivos</button></div>
-      <div class="panel"><h3>Rutina semanal fija</h3><p class="muted small">Asigna ejercicios y series objetivo a cada día. Al abrir una fecha, GaByFiT preparará la sesión usando esta plantilla y el último registro de cada ejercicio.</p><div id="routineEditor"></div><button class="primary full" id="saveRoutine">Guardar rutina</button></div>
-      <div class="panel"><h3>Datos y copia de seguridad</h3><p class="muted small">Exporta todos tus datos a JSON para guardarlos o editarlos en el ordenador. Al importar puedes reemplazar o combinar.</p><div class="row gap"><button class="secondary grow" id="exportData">Exportar JSON</button><button class="secondary grow" id="importData">Importar JSON</button></div><input type="file" id="importFile" accept=".json,application/json" hidden><div id="importOptions" class="hidden"><p>¿Cómo quieres importar la copia?</p><div class="row gap"><button class="primary grow" id="replaceImport">Reemplazar</button><button class="secondary grow" id="mergeImport">Combinar</button></div></div><div id="backupStatus" class="muted small"></div></div>
-      <div class="panel"><h3>Alimentos personalizados</h3><button class="secondary full" id="customFood">＋ Crear alimento propio</button><div id="customFoodsList"></div></div>
-      <p class="muted tiny center">GaByFiT · Datos guardados localmente en este dispositivo.</p>
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">CONFIGURACIÓN</div>
+          <h2>Ajustes</h2>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Objetivos diarios</h3>
+        <div class="form-grid">
+          <label>Calorías (kcal)<input type="number" id="goalCalories" min="0"></label>
+          <label>Proteínas (g)<input type="number" id="goalProtein" min="0"></label>
+          <label>Hidratos (g)<input type="number" id="goalCarbs" min="0"></label>
+          <label>Grasas (g)<input type="number" id="goalFat" min="0"></label>
+          <label>Agua objetivo (ml)<input type="number" id="goalWater" min="500" step="250"></label>
+        </div>
+        <button class="primary full" id="saveGoals">Guardar objetivos</button>
+      </div>
+
+      <div class="panel">
+        <h3>Rutina semanal fija</h3>
+        <p class="muted small">Asigna ejercicios a cada día. Al abrir una fecha, GaByFiT preparará la sesión usando esta plantilla y el último peso registrado.</p>
+        <div id="routineEditor"></div>
+        <button class="primary full" id="saveRoutine">Guardar rutina</button>
+      </div>
+
+      <div class="panel">
+        <h3>Datos y copia de seguridad</h3>
+        <p class="muted small">Exporta todos tus datos a JSON o importa una copia.</p>
+        <div class="row gap">
+          <button class="secondary grow" id="exportData">Exportar JSON</button>
+          <button class="secondary grow" id="importData">Importar JSON</button>
+        </div>
+        <input type="file" id="importFile" accept=".json,application/json" hidden>
+        <div id="importOptions" class="hidden">
+          <p>¿Cómo quieres importar la copia?</p>
+          <div class="row gap">
+            <button class="primary grow" id="replaceImport">Reemplazar</button>
+            <button class="secondary grow" id="mergeImport">Combinar</button>
+          </div>
+        </div>
+        <div id="backupStatus" class="muted small"></div>
+      </div>
+
+      <div class="panel">
+        <h3>Alimentos personalizados</h3>
+        <button class="secondary full" id="customFood">＋ Crear alimento propio</button>
+        <div id="customFoodsList"></div>
+      </div>
+
+      <p class="muted tiny center">GaByFiT v3 · Datos guardados localmente en este dispositivo.</p>
     </section>
   </main>
+
+  <!-- TEMPORIZADOR DE DESCANSO FLOTANTE -->
+  <div id="restTimerBar" class="rest-bar hidden">
+    <div>
+      <small id="restExerciseLabel">DESCANSO</small>
+      <b id="restCountdown">01:30</b>
+    </div>
+    <div class="row gap-sm">
+      <button class="secondary small-pad" id="restMinus">-15s</button>
+      <button class="secondary small-pad" id="restPlus">+15s</button>
+      <button class="primary small-pad" id="restStop">Listo</button>
+    </div>
+  </div>
+
+  <!-- BARRA INFERIOR DE 5 PESTAÑAS -->
   <nav class="bottom-nav">
-    <button class="nav-item active" data-tab="entreno"><span>🏋️</span>Entreno</button><button class="nav-item" data-tab="dieta"><span>🥗</span>Dieta</button><button class="nav-item" data-tab="compra"><span>🛒</span>Compra</button><button class="nav-item" data-tab="ajustes"><span>⚙️</span>Ajustes</button>
+    <button class="nav-item active" data-tab="entreno"><span>🏋️</span>Entreno</button>
+    <button class="nav-item" data-tab="dieta"><span>🥗</span>Dieta</button>
+    <button class="nav-item" data-tab="evolucion"><span>📈</span>Evolución</button>
+    <button class="nav-item" data-tab="compra"><span>🛒</span>Compra</button>
+    <button class="nav-item" data-tab="ajustes"><span>⚙️</span>Ajustes</button>
   </nav>
-  <dialog id="modal"><form method="dialog" id="modalForm"><div class="row between"><h3 id="modalTitle">Añadir</h3><button class="icon-btn" value="cancel">×</button></div><div id="modalBody"></div><div class="row gap modal-actions"><button class="secondary grow" value="cancel">Cancelar</button><button class="primary grow" id="modalConfirm" value="default">Guardar</button></div></form></dialog>
+
+  <!-- MODAL UNIVERSAL -->
+  <dialog id="modal">
+    <form method="dialog" id="modalForm">
+      <div class="row between">
+        <h3 id="modalTitle">Añadir</h3>
+        <button class="icon-btn" value="cancel">×</button>
+      </div>
+      <div id="modalBody"></div>
+      <div class="row gap modal-actions" id="modalActions">
+        <button class="secondary grow" value="cancel">Cancelar</button>
+        <button class="primary grow" id="modalConfirm" value="default">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
   <script src="app.js"></script>
-</body></html>
+</body>
+</html>
