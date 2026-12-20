@@ -1,56 +1,53 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#0b0c10" />
-  <title>GaByFiT v5</title>
-  <link rel="manifest" href="manifest.json" />
-  <link rel="stylesheet" href="styles.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <title>GaByFiT</title>
+  <meta name="theme-color" content="#070a12">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="GaByFiT">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div id="app">
-    <header class="top-bar">
-      <div class="brand">
-        <span class="brand-badge">03120-A24</span>
-        <h1>GaBy<span>FiT</span> <small>v5</small></h1>
-      </div>
-      <div class="header-actions">
-        <span id="shift-pill" class="shift-pill">Turno --</span>
-      </div>
-    </header>
+  <!-- Definiciones SVG compartidas (degradados) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#facc15"/><stop offset="1" stop-color="#f59e0b"/>
+      </linearGradient>
+      <linearGradient id="gGreen" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#16a34a"/>
+      </linearGradient>
+      <linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#2563eb"/>
+      </linearGradient>
+      <linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#3b82f6" stop-opacity=".45"/><stop offset="1" stop-color="#3b82f6" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+  </svg>
 
-    <main id="main-view" class="main-content"></main>
+  <main id="app" class="screen" aria-live="polite"></main>
 
-    <nav class="bottom-nav" id="bottom-nav">
-      <button class="nav-btn active" data-tab="inicio">
-        <span class="nav-icon">🏠</span>
-        <span class="nav-label">Inicio</span>
-      </button>
-      <button class="nav-btn" data-tab="dieta">
-        <span class="nav-icon">🥗</span>
-        <span class="nav-label">Dieta</span>
-      </button>
-      <button class="nav-btn" data-tab="entreno">
-        <span class="nav-icon">🏋️</span>
-        <span class="nav-label">Entreno</span>
-      </button>
-      <button class="nav-btn" data-tab="agenda">
-        <span class="nav-icon">📅</span>
-        <span class="nav-label">Agenda</span>
-      </button>
-      <button class="nav-btn" data-tab="mas">
-        <span class="nav-icon">⚡</span>
-        <span class="nav-label">Más</span>
-      </button>
-    </nav>
-  </div>
+  <nav id="nav" class="navbar" aria-label="Navegación principal">
+    <button data-act="nav" data-v="inicio"><span class="ni"></span><b>Inicio</b></button>
+    <button data-act="nav" data-v="entreno"><span class="ni"></span><b>Entreno</b></button>
+    <button data-act="nav" data-v="dieta"><span class="ni"></span><b>Dieta</b></button>
+    <button data-act="nav" data-v="evolucion"><span class="ni"></span><b>Evolución</b></button>
+    <button data-act="nav" data-v="mas"><span class="ni"></span><b>Más</b></button>
+  </nav>
 
-  <div id="modal-backdrop" class="modal-backdrop hidden">
-    <div id="modal-box" class="modal-box"></div>
-  </div>
+  <div id="toast" class="toast" role="status"></div>
+  <input type="file" id="fileImport" accept="application/json,.json" hidden>
+  <input type="file" id="filePhoto" accept="image/*" hidden>
+  <input type="file" id="fileAvatar" accept="image/*" hidden>
 
   <script src="app.js"></script>
 </body>
