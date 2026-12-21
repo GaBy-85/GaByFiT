@@ -521,4 +521,228 @@ html, body {
 
 .btn-ghost-gold {
   background: var(--gold-soft);
-  border-color: var(--border-gold
+  border-color: var(--border-gold);
+  color: var(--gold);
+}
+
+.btn-sm {
+  padding: 6px 10px;
+  font-size: 12px;
+  border-radius: 9px;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+/* Banner de Descanso Flotante */
+.rest-banner {
+  position: fixed;
+  left: 14px;
+  right: 14px;
+  bottom: calc(var(--safe-bottom) + 76px);
+  max-width: 492px;
+  margin: 0 auto;
+  background: rgba(18, 24, 36, 0.96);
+  border: 1px solid var(--border-gold);
+  border-radius: 16px;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+  z-index: 40;
+  backdrop-filter: blur(14px);
+}
+
+.rest-banner.hidden { display: none; }
+
+.rest-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.rest-pulse {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 10px var(--green);
+}
+
+.rest-title { font-size: 12px; font-weight: 800; color: var(--gold); }
+.rest-sub { font-size: 11px; color: var(--text-muted); }
+
+.rest-banner-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rest-timer-text {
+  font-size: 19px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--green);
+}
+
+.btn-watch {
+  background: var(--gold-soft);
+  border: 1px solid var(--border-gold);
+  border-radius: 9px;
+  padding: 5px 8px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+/* Navegación Inferior */
+.bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-width: 520px;
+  margin: 0 auto;
+  background: rgba(11, 14, 20, 0.94);
+  border-top: 1px solid var(--border);
+  padding: 8px 6px calc(var(--safe-bottom) + 6px);
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  backdrop-filter: blur(16px);
+  z-index: 50;
+}
+
+.nav-item {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nav-item svg {
+  width: 22px;
+  height: 22px;
+}
+
+.nav-item.active {
+  color: var(--gold);
+}
+
+/* Modales */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.74);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 80;
+  padding: 12px;
+}
+
+.modal-backdrop.hidden { display: none; }
+
+.modal-sheet {
+  width: 100%;
+  max-width: 500px;
+  max-height: 85dvh;
+  background: #131823;
+  border: 1px solid var(--border-gold);
+  border-radius: 22px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.modal-header {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-header h3 {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--gold);
+}
+
+.modal-body {
+  padding: 16px;
+  overflow-y: auto;
+}
+
+.btn-icon-sm {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text);
+  cursor: pointer;
+}
+
+/* Bioimpedancia FitDays Grid */
+.bio-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.bio-item {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  padding: 10px 8px;
+  text-align: center;
+}
+
+.bio-name { font-size: 11px; color: var(--text-muted); }
+.bio-val { font-size: 15px; font-weight: 800; margin: 3px 0; }
+.bio-diff { font-size: 10px; font-weight: 700; }
+
+/* Animación SVG demostrativa en (i) */
+.demo-stage {
+  background: #0b0e14;
+  border: 1px solid var(--border-gold);
+  border-radius: 16px;
+  padding: 14px;
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.demo-stage svg {
+  width: 140px;
+  height: 120px;
+}
+
+@keyframes pulseMove {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+.anim-bob {
+  animation: pulseMove 1.8s ease-in-out infinite;
+}
+
+/* Utilidades */
+.row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.row-gap { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.mt-8 { margin-top: 8px; }
+.mt-12 { margin-top: 12px; }
+.mb-8 { margin-bottom: 8px; }
+.text-gold { color: var(--gold); }
+.text-green { color: var(--green); }
+.text-red { color: var(--red); }
+.text-muted { color: var(--text-muted); }
+.text-xs { font-size: 11px; }
+.text-sm { font-size: 13px; }
+.fw-bold { font-weight: 700; }
