@@ -1,75 +1,57 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="GaByFiT" />
-  <meta name="theme-color" content="#0b0e14" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <title>GaByFiT</title>
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <link rel="stylesheet" href="./styles.css" />
+  <meta name="theme-color" content="#070a12">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="GaByFiT">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div id="app" class="app-shell">
-    <main id="main-content" class="main-content"></main>
+  <!-- Definiciones SVG compartidas (degradados) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#facc15"/><stop offset="1" stop-color="#f59e0b"/>
+      </linearGradient>
+      <linearGradient id="gGreen" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#16a34a"/>
+      </linearGradient>
+      <linearGradient id="gBlue" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#2563eb"/>
+      </linearGradient>
+      <linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#3b82f6" stop-opacity=".45"/><stop offset="1" stop-color="#3b82f6" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+  </svg>
 
-    <!-- Barra flotante de descanso activo -->
-    <div id="rest-banner" class="rest-banner hidden">
-      <div class="rest-banner-left">
-        <span class="rest-pulse"></span>
-        <div>
-          <div class="rest-title">Descanso activo</div>
-          <div id="rest-exercise-name" class="rest-sub">Serie completada</div>
-        </div>
-      </div>
-      <div class="rest-banner-right">
-        <span id="rest-countdown" class="rest-timer-text">01:30</span>
-        <button id="btn-watch-timer" class="btn-watch" title="Lanzar en Apple Watch">⌚</button>
-        <button id="btn-stop-rest" class="btn-icon-sm">✕</button>
-      </div>
-    </div>
+  <main id="app" class="screen" aria-live="polite"></main>
 
-    <!-- Navegación inferior de 5 pestañas puras -->
-    <nav class="bottom-nav" aria-label="Navegación principal">
-      <button class="nav-item active" data-tab="inicio">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
-        <span>Inicio</span>
-      </button>
-      <button class="nav-item" data-tab="entreno">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg>
-        <span>Entreno</span>
-      </button>
-      <button class="nav-item" data-tab="dieta">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 3v7a4 4 0 0 0 4 4v7M8 3v7M12 3v7M17 3v18M17 3c2.5 0 4 2 4 5s-1.5 5-4 5"/></svg>
-        <span>Dieta</span>
-      </button>
-      <button class="nav-item" data-tab="compra">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.4 11.2a2 2 0 0 0 2 1.6h8.8a2 2 0 0 0 1.9-1.5L22 7H6"/></svg>
-        <span>Compra</span>
-      </button>
-      <button class="nav-item" data-tab="fitdays">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19h16M7 15v-4M12 15V7M17 15v-6"/></svg>
-        <span>FitDays</span>
-      </button>
-    </nav>
-  </div>
+  <div id="rest" class="restbar" role="timer" aria-label="Descanso entre series"></div>
 
-  <!-- Modal universal para (i) Ejercicios, Recetas, Productos y Ajustes -->
-  <div id="modal-backdrop" class="modal-backdrop hidden">
-    <div class="modal-sheet">
-      <div class="modal-header">
-        <h3 id="modal-title">Detalle</h3>
-        <button id="modal-close" class="btn-icon-sm">✕</button>
-      </div>
-      <div id="modal-body" class="modal-body"></div>
-    </div>
-  </div>
+  <nav id="nav" class="navbar" aria-label="Navegación principal">
+    <button data-act="nav" data-v="inicio"><span class="ni"></span><b>Inicio</b></button>
+    <button data-act="nav" data-v="entreno"><span class="ni"></span><b>Entreno</b></button>
+    <button data-act="nav" data-v="dieta"><span class="ni"></span><b>Dieta</b></button>
+    <button data-act="nav" data-v="compra"><span class="ni"></span><b>Compra</b></button>
+    <button data-act="nav" data-v="fitdays"><span class="ni"></span><b>FitDays</b></button>
+  </nav>
 
-  <script src="./catalog.js"></script>
-  <script src="./app.js"></script>
+  <div id="sheet" aria-live="polite"></div>
+  <div id="toast" class="toast" role="status"></div>
+  <input type="file" id="fileImport" accept="application/json,.json" hidden>
+  <input type="file" id="fileAvatar" accept="image/*" hidden>
+
+  <script src="catalog.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>

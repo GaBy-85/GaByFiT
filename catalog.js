@@ -1,773 +1,634 @@
-// ============================================================================
-// GaByFiT v3 - Catálogo Clínico de Ejercicios + Productos Mercadona & Hiperber
-// ============================================================================
+'use strict';
+/* =====================================================================
+   GaByFiT · catalog.js
+   Catálogo local: alimentos (Mercadona / Hiperber / Prozis) y biblioteca
+   de ejercicios adaptada a tu lesión de hombro y codo izquierdos.
 
-const EXERCISE_LIBRARY = {
-  // --- DÍA 1 (LUNES): PIERNA DOMINANTE CUÁDRICEPS + CORE ---
-  prensa_piernas: {
-    id: 'prensa_piernas',
-    name: 'Prensa de piernas inclinada',
-    group: 'Pierna',
-    restSec: 90,
-    safeNote: 'Seguro para hombro y bíceps: apoya la espalda completa y sujeta las asas inferiores sin tirar con los brazos.',
-    cues: [
-      'Coloca los pies a la anchura de hombros en el centro de la plataforma.',
-      'Baja controlado en 3 segundos hasta 90° de flexión de rodilla sin despegar el lumbar.',
-      'Empuja con talones y mediopié sin bloquear del todo las rodillas arriba.'
-    ],
-    animType: 'squat'
-  },
-  hack_squat: {
-    id: 'hack_squat',
-    name: 'Sentadilla Hack / V-Squat guiada',
-    group: 'Pierna',
-    restSec: 120,
-    safeNote: 'Al ir apoyado en respaldo, elimina la carga axial y la rotación externa forzada del hombro de la barra libre.',
-    cues: [
-      'Pega bien espalda y cabeza al respaldo acolchado.',
-      'Desciende profundo manteniendo rodillas alineadas con la punta del pie.',
-      'Sube explosivo exhalando arriba.'
-    ],
-    animType: 'squat'
-  },
-  ext_cuadriceps: {
-    id: 'ext_cuadriceps',
-    name: 'Extensión de cuádriceps en máquina',
-    group: 'Pierna',
-    restSec: 60,
-    safeNote: 'Aislamiento puro de cuádriceps sin compromiso de tren superior.',
-    cues: [
-      'Alinea el eje de la máquina con tu rodilla.',
-      'Sube hasta extensión completa y aguanta 1 segundo apretando el muslo.',
-      'Baja controlado sin que choquen las placas.'
-    ],
-    animType: 'hinge'
-  },
-  gemelo_prensa: {
-    id: 'gemelo_prensa',
-    name: 'Elevación de gemelos en prensa / sentado',
-    group: 'Pierna',
-    restSec: 60,
-    safeNote: 'Evita la máquina de gemelo de pie si las hombreras presionan sobre el supraespinoso izquierdo.',
-    cues: [
-      'Apoya solo la puntera del pie y deja bajar el talón 2 segundos para estirar.',
-      'Sube al máximo recorrido y mantén 1 segundo arriba.'
-    ],
-    animType: 'calf'
-  },
-  crunch_polea: {
-    id: 'crunch_polea',
-    name: 'Encogimiento abdominal en polea alta',
-    group: 'Core',
-    restSec: 60,
-    safeNote: 'Mantén la cuerda pegada a la frente/sienes con los codos cerrados; no tires con los bíceps.',
-    cues: [
-      'De rodillas frente a la polea, fija la cadera sin llevar el glúteo atrás.',
-      'Enrolla la columna llevando las costillas hacia el pubis y suelta el aire.'
-    ],
-    animType: 'core'
-  },
+   · 162 alimentos · 317 ejercicios
+   · Valores nutricionales: por 100 g (unidad g), por 100 ml (unidad ml) y
+     por 100 g de producto comestible en las piezas (unidad ud, con gUd =
+     peso medio de una pieza en gramos). Son valores de referencia: confirma
+     la etiqueta del envase si necesitas precisión. Los precios son
+     orientativos (€/kg, €/l o €/ud) y variarán por tienda y fecha.
+   · Imágenes de ejercicios: repositorio público «free-exercise-db»
+     (dominio público, Unlicense): 2 fotogramas JPG por ejercicio, que la
+     función animarEjercicio() alterna para dar sensación de movimiento.
+     No son GIF: los GIF de ExerciseDB exigen clave de API.
+   · No sustituye el criterio de tu traumatólogo o fisioterapeuta.
+   ===================================================================== */
+(function (global) {
 
-  // --- DÍA 2 (MARTES): EMPUJE SEGURO (PECHO + DELTOIDES + TRÍCEPS SIN ESTRÉS HOMBRO/BÍCEPS) ---
-  press_convergente: {
-    id: 'press_convergente',
-    name: 'Press pecho en máquina convergente (agarre neutro)',
-    group: 'Pecho',
-    restSec: 90,
-    safeNote: 'El agarre neutro (palmas enfrentadas) y los codos a 45° protegen el tendón del supraespinoso.',
-    cues: [
-      'Ajusta el asiento para que las asas queden a la altura media-baja del pecho.',
-      'Retrae escápulas y mantén los codos por debajo de la línea de los hombros.',
-      'Empuja convergiendo sin perder el apoyo escapular.'
-    ],
-    animType: 'press'
-  },
-  press_inclinado_maquina: {
-    id: 'press_inclinado_maquina',
-    name: 'Press inclinado guiado (recorrido controlado)',
-    group: 'Pecho',
-    restSec: 90,
-    safeNote: 'Detén la bajada cuando el codo quede paralelo al torso; no bajes en exceso para no estirar la cápsula anterior.',
-    cues: [
-      'Usa inclinación moderada (30°).',
-      'Controla la fase excéntrica en 2-3 segundos y empuja firme.'
-    ],
-    animType: 'press'
-  },
-  contractora_corta: {
-    id: 'contractora_corta',
-    name: 'Contractora pec-deck (rango medio protegido)',
-    group: 'Pecho',
-    restSec: 60,
-    safeNote: 'Ajusta los brazos de la máquina un punto hacia delante para no abrir más allá de la línea del torso.',
-    cues: [
-      'Mantén una ligera flexión de codo fija durante todo el movimiento.',
-      'Junta los brazos delante del esternón apretando 1 segundo.'
-    ],
-    animType: 'fly'
-  },
-  elev_lateral_polea: {
-    id: 'elev_lateral_polea',
-    name: 'Elevación lateral en polea baja (plano escapular)',
-    group: 'Hombro',
-    restSec: 60,
-    safeNote: 'Eleva 30° por delante del plano frontal y llega solo hasta 80° (ligeramente bajo la horizontal) para evitar pinzamiento subacromial.',
-    cues: [
-      'Polea a la altura de la muñeca, pasa el cable por delante o detrás del cuerpo.',
-      'Sube liderando con el codo ligeramente flexionado sin encoger el trapecio.'
-    ],
-    animType: 'raise'
-  },
-  ext_triceps_polea: {
-    id: 'ext_triceps_polea',
-    name: 'Extensión de tríceps en polea con cuerda',
-    group: 'Tríceps',
-    restSec: 60,
-    safeNote: 'Excelente ejercicio para descargar el bíceps por inhibición recíproca sin estresar el hombro.',
-    cues: [
-      'Codos pegados a los costados sin adelantarse.',
-      'Extiende abajo abriendo ligeramente las puntas de la cuerda.'
-    ],
-    animType: 'pushdown'
-  },
+const CATALOG_VERSION = '2026.12.21';
 
-  // --- DÍA 3 (JUEVES): CADENA POSTERIOR (FEMORAL + GLÚTEO + CORE) ---
-  femoral_sentado: {
-    id: 'femoral_sentado',
-    name: 'Curl femoral sentado en máquina',
-    group: 'Pierna',
-    restSec: 90,
-    safeNote: 'Permite máximo estímulo en isquiosurales sin tener que sujetar barras pesadas con los brazos.',
-    cues: [
-      'Ajusta el rodillo tibial justo por encima del talón y bloquea el soporte de muslos.',
-      'Flexiona con potencia y frena la vuelta en 3 segundos.'
-    ],
-    animType: 'hinge'
-  },
-  peso_muerto_rumano_maq: {
-    id: 'peso_muerto_rumano_maq',
-    name: 'Peso muerto rumano con mancuernas (straps)',
-    group: 'Pierna',
-    restSec: 120,
-    safeNote: 'Usa correas (straps) para eliminar la tensión en el tendón distal del bíceps izquierdo.',
-    cues: [
-      'Rodillas semibloqueadas y espalda neutra.',
-      'Lleva la cadera atrás hasta sentir estiramiento en femorales y sube empujando cadera.'
-    ],
-    animType: 'hinge'
-  },
-  hip_thrust_maq: {
-    id: 'hip_thrust_maq',
-    name: 'Hip Thrust en máquina / multipower',
-    group: 'Glúteo',
-    restSec: 90,
-    safeNote: 'Cero carga sobre hombro o codo; ideal para fuerza metabólica y gasto calórico.',
-    cues: [
-      'Apoya la zona inferior de las escápulas en el banco y pies a anchura de cadera.',
-      'Sube hasta alinear rodilla-cadera-hombro apretando glúteo 1 segundo.'
-    ],
-    animType: 'hinge'
-  },
-  aductores_maq: {
-    id: 'aductores_maq',
-    name: 'Aductores en máquina sentado',
-    group: 'Pierna',
-    restSec: 60,
-    safeNote: 'Ejercicio seguro de alto retorno para estabilidad pélvica en carrera y fútbol.',
-    cues: [
-      'Espalda apoyada y movimiento fluido sin rebotes en apertura.'
-    ],
-    animType: 'fly'
-  },
-  plancha_pallof: {
-    id: 'plancha_pallof',
-    name: 'Press Pallof antirrotación en polea',
-    group: 'Core',
-    restSec: 60,
-    safeNote: 'Trabaja el core profundo y estabiliza la cintura escapular con carga muy baja.',
-    cues: [
-      'De lado a la polea a altura del esternón, extiende los brazos al frente sin girar el tronco.',
-      'Aguanta 2 segundos extendido y vuelve al pecho.'
-    ],
-    animType: 'core'
-  },
-
-  // --- DÍA 4 (VIERNES): TRACCIÓN SEGURA (ESPALDA + HOMBRO POSTERIOR + READAPTACIÓN) ---
-  jalon_neutro: {
-    id: 'jalon_neutro',
-    name: 'Jalón al pecho agarre neutro (triángulo / mag)',
-    group: 'Espalda',
-    restSec: 90,
-    safeNote: 'El agarre neutro reduce drásticamente la tensión en la inserción distal del bíceps frente al agarre supino.',
-    cues: [
-      'Inicia bajando los hombros (depresión escapular) antes de doblar los codos.',
-      'Lleva el agarre hacia la parte alta del pecho sin balancear el tronco.'
-    ],
-    animType: 'pull'
-  },
-  remo_gironda_neutro: {
-    id: 'remo_gironda_neutro',
-    name: 'Remo sentado en polea baja (agarre neutro)',
-    group: 'Espalda',
-    restSec: 90,
-    safeNote: 'Mantén muñecas neutras y tira desde los codos hacia la cadera para activar dorsal sin irritar el codo.',
-    cues: [
-      'Pecho alto y columna neutra.',
-      'Junta escápulas atrás 1 segundo y controla el retorno.'
-    ],
-    animType: 'pull'
-  },
-  remo_maquina_apoyo: {
-    id: 'remo_maquina_apoyo',
-    name: 'Remo en máquina con apoyo al pecho',
-    group: 'Espalda',
-    restSec: 90,
-    safeNote: 'El apoyo pectoral evita fatiga lumbar y permite controlar el recorrido exacto del brazo izquierdo.',
-    cues: [
-      'Usa agarre paralelo/neutro y evita que el hombro se vaya hacia delante al estirar.'
-    ],
-    animType: 'pull'
-  },
-  face_pull: {
-    id: 'face_pull',
-    name: 'Face Pull en polea alta con cuerda (rotación externa)',
-    group: 'Hombro',
-    restSec: 60,
-    safeNote: 'Ejercicio terapéutico clave para fortalecer infraespinoso y deltoides posterior en tu hombro operado.',
-    cues: [
-      'Tira de la cuerda hacia la frente separando las manos y rotando pulgares hacia atrás.',
-      'Usa peso moderado y técnica estricta.'
-    ],
-    animType: 'pull'
-  },
-  curl_martillo_suave: {
-    id: 'curl_martillo_suave',
-    name: 'Curl martillo en polea con cuerda (readaptación)',
-    group: 'Bíceps',
-    restSec: 60,
-    safeNote: 'Carga ligera (12-15 repes sin dolor > 2/10) en posición neutra para estimular la recuperación del tendón distal.',
-    cues: [
-      'Codos fijos al costado, sube en 2 segundos y baja muy lento en 3-4 segundos.'
-    ],
-    animType: 'curl'
-  },
-
-  // --- BIBLIOTECA EXTRA PARA AÑADIR / SUSTITUIR ---
-  belt_squat: {
-    id: 'belt_squat',
-    name: 'Belt Squat (Sentadilla con cinturón)',
-    group: 'Pierna',
-    restSec: 120,
-    safeNote: 'El mejor sustituto de sentadilla libre cuando hay lesión de hombro/codo: cero carga en tren superior.',
-    cues: ['Engancha el cinturón a la cadera, mantén torso erguido y baja profundo.'],
-    animType: 'squat'
-  },
-  femoral_tumbado: {
-    id: 'femoral_tumbado',
-    name: 'Curl femoral tumbado en máquina',
-    group: 'Pierna',
-    restSec: 75,
-    safeNote: 'Mantén la pelvis pegada al banco para no arquear lumbar.',
-    cues: ['Flexiona talones hacia el glúteo y frena el descenso.'],
-    animType: 'hinge'
-  },
-  pull_over_polea: {
-    id: 'pull_over_polea',
-    name: 'Pull-over en polea alta con cuerda (codos semiflexionados)',
-    group: 'Espalda',
-    restSec: 60,
-    safeNote: 'Aísla el dorsal ancho sin doblar el codo, protegiendo al 100 % el tendón del bíceps.',
-    cues: ['Inicia con los brazos a la altura de la frente (no más arriba) y lleva la cuerda a los muslos.'],
-    animType: 'pull'
-  },
-  press_piso_mancuernas: {
-    id: 'press_piso_mancuernas',
-    name: 'Floor Press neutro con mancuernas (en suelo)',
-    group: 'Pecho',
-    restSec: 90,
-    safeNote: 'El suelo frena el codo automáticamente evitando hiperextensión del hombro.',
-    cues: ['Tumbado en esterilla, baja hasta que los tríceps toquen el suelo y empuja.'],
-    animType: 'press'
-  },
-  fondos_maquina_triceps: {
-    id: 'fondos_maquina_triceps',
-    name: 'Press de tríceps en máquina sentado',
-    group: 'Tríceps',
-    restSec: 60,
-    safeNote: 'Sustituto seguro de los fondos en paralelas sin estrés en la cápsula anterior del hombro.',
-    cues: ['Empuja hacia abajo manteniendo hombros lejos de las orejas.'],
-    animType: 'pushdown'
-  },
-  rotacion_externa_polea: {
-    id: 'rotacion_externa_polea',
-    name: 'Rotación externa de hombro en polea (manguito)',
-    group: 'Hombro',
-    restSec: 45,
-    safeNote: 'Rehabilitación directa del supraespinoso e infraespinoso izquierdo.',
-    cues: ['Coloca una toalla enrollada entre el codo y el costado; rota el antebrazo hacia fuera.'],
-    animType: 'raise'
-  },
-  abdomen_rueda_corta: {
-    id: 'abdomen_rueda_corta',
-    name: 'Dead Bug / Bicho muerto controlado',
-    group: 'Core',
-    restSec: 45,
-    safeNote: 'Mucho más seguro para tus hombros que la rueda abdominal.',
-    cues: ['Zona lumbar pegada al suelo en todo momento mientras extiendes pierna y brazo contrarios.'],
-    animType: 'core'
-  }
+/* ---------- Perfil clínico (restricciones de entreno) ---------- */
+const RESTRICCIONES = {
+  diagnostico: 'Tendinopatía del supraespinoso izquierdo + tendinitis de inserción distal bicipital (codo izquierdo). Antecedente: cirugía de hombro bilateral por luxaciones recidivantes.',
+  evitar: [
+    'Presses por encima de la cabeza (militar, Arnold, push press, con mancuernas, kettlebell o máquina)',
+    'Fondos en paralelas o en banco',
+    'Aperturas abiertas (flyes, pec deck, cruces en polea)',
+    'Curls con agarre supino y carga alta (barra recta, barra Z, predicador, mancuernas pesadas)',
+    'Dominadas y tracciones colgado con carga',
+    'Remo al mentón (upright row) y cualquier gesto con el hombro en rotación interna forzada',
+    'Press de nuca, guillotina y agarres anchos de press banca',
+    'Extensiones de tríceps con el brazo por encima de la cabeza',
+    'Agarre mixto en peso muerto (supino en el brazo izquierdo)'
+  ],
+  reglas: [
+    'Tren inferior completo, sin restricciones.',
+    'Tren superior: carga moderada, recorrido corto, codos a ~45° del tronco y para ante dolor punzante.',
+    'Elevaciones laterales y frontales solo hasta la horizontal, con carga ligera.',
+    'Tracciones con agarre neutro o prono; evita supinar con carga.',
+    'Incluye 1–2 series de trabajo de manguito (rotaciones, face pull, posterior) antes del tren superior.'
+  ]
 };
 
-// ============================================================================
-// CATÁLOGO UNIFICADO MERCADONA & HIPERBER (Valores por 100g / 100ml o Unidad)
-// ============================================================================
-const PRODUCT_CATALOG = {
-  // LÁCTEOS, HUEVOS Y PROTEÍNAS REFRIGERADAS (MERCADONA)
-  claras_huevo: {
-    id: 'claras_huevo',
-    name: 'Claras de huevo pasteurizadas (Mercadona)',
-    store: 'Mercadona',
-    cat: 'Huevos y Lácteos',
-    unitType: 'g',
-    packLabel: 'Botella 1 kg (30 claras)',
-    price: 2.65,
-    per100: { kcal: 50, p: 11.1, c: 0.7, g: 0.2 }
-  },
-  huevo_campero: {
-    id: 'huevo_campero',
-    name: 'Huevo fresco tamaño L (Mercadona)',
-    store: 'Mercadona',
-    cat: 'Huevos y Lácteos',
-    unitType: 'ud',
-    gramsPerUnit: 60,
-    packLabel: 'Docena huevos L',
-    price: 2.85,
-    per100: { kcal: 143, p: 12.6, c: 0.7, g: 9.5 }
-  },
-  yogur_proteina_nat: {
-    id: 'yogur_proteina_nat',
-    name: '+Proteínas Yogur natural / sabores (Mercadona)',
-    store: 'Mercadona',
-    cat: 'Huevos y Lácteos',
-    unitType: 'ud',
-    gramsPerUnit: 120,
-    packLabel: 'Pack 4x120g',
-    price: 1.65,
-    per100: { kcal: 53, p: 10.0, c: 3.1, g: 0.2 }
-  },
-  queso_fresco_batido: {
-    id: 'queso_fresco_batido',
-    name: 'Queso fresco batido 0% Hacendado',
-    store: 'Mercadona',
-    cat: 'Huevos y Lácteos',
-    unitType: 'g',
-    packLabel: 'Tarrina 500 g',
-    price: 1.35,
-    per100: { kcal: 46, p: 8.0, c: 3.5, g: 0.1 }
-  },
-  mousse_proteinas: {
-    id: 'mousse_proteinas',
-    name: '+Proteínas Mousse chocolate/vainilla (Mercadona)',
-    store: 'Mercadona',
-    cat: 'Huevos y Lácteos',
-    unitType: 'ud',
-    gramsPerUnit: 200,
-    packLabel: 'Vaso 200 g',
-    price: 1.45,
-    per100: { kcal: 76, p: 10.0, c: 5.5, g: 1.5 }
-  },
-  queso_cottage: {
-    id: 'queso_cottage',
-    name: 'Queso Cottage light Hacendado',
-    store: 'Mercadona',
-    cat: 'Huevos y Lácteos',
-    unitType: 'g',
-    packLabel: 'Tarrina 200 g',
-    price: 1.40,
-    per100: { kcal: 99, p: 13.0, c: 2.5, g: 4.0 }
-  },
-  bebida_soja_0: {
-    id: 'bebida_soja_0',
-    name: 'Bebida de soja 0% azúcares Hacendado',
-    store: 'Mercadona',
-    cat: 'Huevos y Lácteos',
-    unitType: 'ml',
-    packLabel: 'Brik 1 L',
-    price: 0.95,
-    per100: { kcal: 33, p: 3.1, c: 0.5, g: 1.8 }
-  },
-  bebida_almendra_0: {
-    id: 'bebida_almendra_0',
-    name: 'Bebida de almendras sin azúcares Hacendado',
-    store: 'Mercadona',
-    cat: 'Huevos y Lácteos',
-    unitType: 'ml',
-    packLabel: 'Brik 1 L',
-    price: 1.25,
-    per100: { kcal: 15, p: 0.5, c: 0.1, g: 1.3 }
-  },
-  leche_desnatada: {
-    id: 'leche_desnatada',
-    name: 'Leche desnatada calcio Hacendado',
-    store: 'Mercadona',
-    cat: 'Huevos y Lácteos',
-    unitType: 'ml',
-    packLabel: 'Brik 1 L',
-    price: 0.92,
-    per100: { kcal: 35, p: 3.4, c: 4.8, g: 0.2 }
-  },
-
-  // CARNES Y EMBUTIDOS MAGROS
-  pechuga_pollo: {
-    id: 'pechuga_pollo',
-    name: 'Pechuga de pollo fileteada (Mercadona)',
-    store: 'Mercadona',
-    cat: 'Carnicería',
-    unitType: 'g',
-    packLabel: 'Bandeja ~600 g',
-    price: 4.50,
-    per100: { kcal: 112, p: 22.8, c: 0.0, g: 2.1 }
-  },
-  solomillo_pavo: {
-    id: 'solomillo_pavo',
-    name: 'Solomillo / Pechuga de pavo fresca (Mercadona)',
-    store: 'Mercadona',
-    cat: 'Carnicería',
-    unitType: 'g',
-    packLabel: 'Bandeja ~500 g',
-    price: 4.20,
-    per100: { kcal: 107, p: 23.5, c: 0.0, g: 1.2 }
-  },
-  ternera_magra: {
-    id: 'ternera_magra',
-    name: 'Filete de ternera magra / Babilla (Hiperber)',
-    store: 'Hiperber',
-    cat: 'Carnicería',
-    unitType: 'g',
-    packLabel: 'Bandeja ~400 g',
-    price: 5.80,
-    per100: { kcal: 135, p: 21.5, c: 0.0, g: 5.2 }
-  },
-  pechuga_pavo_92: {
-    id: 'pechuga_pavo_92',
-    name: 'Pechuga de pavo lonchas 92% carne Hacendado',
-    store: 'Mercadona',
-    cat: 'Charcutería',
-    unitType: 'g',
-    packLabel: 'Pack 200 g',
-    price: 2.35,
-    per100: { kcal: 96, p: 19.0, c: 1.5, g: 1.5 }
-  },
-  lomo_embuchado: {
-    id: 'lomo_embuchado',
-    name: 'Lomo embuchado lonchas Hacendado',
-    store: 'Mercadona',
-    cat: 'Charcutería',
-    unitType: 'g',
-    packLabel: 'Sobre 125 g',
-    price: 2.40,
-    per100: { kcal: 196, p: 38.0, c: 1.0, g: 4.3 }
-  },
-  jamon_serrano: {
-    id: 'jamon_serrano',
-    name: 'Jamón serrano reserva sin corteza Hacendado',
-    store: 'Mercadona',
-    cat: 'Charcutería',
-    unitType: 'g',
-    packLabel: 'Sobre 150 g',
-    price: 2.95,
-    per100: { kcal: 241, p: 31.0, c: 0.5, g: 13.0 }
-  },
-
-  // PESCADOS Y CONSERVAS (CLAVE PARA HÍGADO GRASO Y COLESTEROL)
-  salmon_fresco: {
-    id: 'salmon_fresco',
-    name: 'Lomos de salmón sin piel ni espinas (Mercadona)',
-    store: 'Mercadona',
-    cat: 'Pescadería',
-    unitType: 'g',
-    packLabel: 'Bandeja 2 lomos (~300g)',
-    price: 6.40,
-    per100: { kcal: 208, p: 20.4, c: 0.0, g: 13.4 }
-  },
-  merluza_lomos: {
-    id: 'merluza_lomos',
-    name: 'Lomos de merluza sin piel congelados Hacendado',
-    store: 'Mercadona',
-    cat: 'Pescadería',
-    unitType: 'g',
-    packLabel: 'Bolsa 500 g',
-    price: 4.65,
-    per100: { kcal: 78, p: 17.2, c: 0.0, g: 0.9 }
-  },
-  atun_natural: {
-    id: 'atun_natural',
-    name: 'Atún claro al natural Hacendado (escurrido)',
-    store: 'Mercadona',
-    cat: 'Despensa',
-    unitType: 'ud',
-    gramsPerUnit: 56,
-    packLabel: 'Pack 6 latas',
-    price: 4.55,
-    per100: { kcal: 99, p: 23.5, c: 0.0, g: 0.6 }
-  },
-  salmon_ahumado: {
-    id: 'salmon_ahumado',
-    name: 'Salmón ahumado en lonchas Hacendado',
-    store: 'Mercadona',
-    cat: 'Pescadería',
-    unitType: 'g',
-    packLabel: 'Sobre 100 g',
-    price: 3.60,
-    per100: { kcal: 185, p: 21.0, c: 0.5, g: 11.0 }
-  },
-  caballa_aceite_oliva: {
-    id: 'caballa_aceite_oliva',
-    name: 'Filetes de caballa en aceite de oliva Hacendado',
-    store: 'Mercadona',
-    cat: 'Despensa',
-    unitType: 'g',
-    packLabel: 'Pack 2 latas',
-    price: 2.30,
-    per100: { kcal: 215, p: 22.0, c: 0.0, g: 14.0 }
-  },
-
-  // CEREALES, PANES Y CARBOHIDRATOS COMPLEJOS (BAJO ÍNDICE GLUCÉMICO PARA HbA1c 5.8%)
-  copos_avena: {
-    id: 'copos_avena',
-    name: 'Copos de avena suaves Hacendado',
-    store: 'Mercadona',
-    cat: 'Desayuno y Pan',
-    unitType: 'g',
-    packLabel: 'Bolsa 500 g',
-    price: 1.05,
-    per100: { kcal: 365, p: 13.5, c: 58.7, g: 7.0 }
-  },
-  pan_100_integral: {
-    id: 'pan_100_integral',
-    name: 'Pan de molde 100% integral sin azúcares Hacendado',
-    store: 'Mercadona',
-    cat: 'Desayuno y Pan',
-    unitType: 'ud',
-    gramsPerUnit: 33,
-    packLabel: 'Bolsa 460 g',
-    price: 1.25,
-    per100: { kcal: 242, p: 10.5, c: 41.0, g: 2.8 }
-  },
-  crackers_espelta: {
-    id: 'crackers_espelta',
-    name: 'Crackers de espelta y semillas (Mercadona)',
-    store: 'Mercadona',
-    cat: 'Desayuno y Pan',
-    unitType: 'ud',
-    gramsPerUnit: 25,
-    packLabel: 'Paquete 200 g',
-    price: 1.45,
-    per100: { kcal: 412, p: 12.5, c: 56.0, g: 13.5 }
-  },
-  tostadas_recondo: {
-    id: 'tostadas_recondo',
-    name: 'Tostadas integrales Recondo / Ortiz (Hiperber)',
-    store: 'Hiperber',
-    cat: 'Desayuno y Pan',
-    unitType: 'ud',
-    gramsPerUnit: 11,
-    packLabel: 'Paquete 250 g',
-    price: 1.75,
-    per100: { kcal: 375, p: 11.5, c: 68.0, g: 4.5 }
-  },
-  thins_integral: {
-    id: 'thins_integral',
-    name: 'Pan Thins Sottile 100% Integral Dulcesol (Hiperber)',
-    store: 'Hiperber',
-    cat: 'Desayuno y Pan',
-    unitType: 'ud',
-    gramsPerUnit: 39,
-    packLabel: 'Bolsa 8 uds',
-    price: 1.65,
-    per100: { kcal: 248, p: 10.2, c: 43.5, g: 2.4 }
-  },
-  corn_flakes_0: {
-    id: 'corn_flakes_0',
-    name: 'Corn Flakes 0% azúcares añadidos Hacendado',
-    store: 'Mercadona',
-    cat: 'Desayuno y Pan',
-    unitType: 'g',
-    packLabel: 'Caja 500 g',
-    price: 1.55,
-    per100: { kcal: 368, p: 7.5, c: 81.0, g: 0.9 }
-  },
-  arroz_basmati_vasito: {
-    id: 'arroz_basmati_vasito',
-    name: 'Vasito arroz basmati / integral Hacendado',
-    store: 'Mercadona',
-    cat: 'Despensa',
-    unitType: 'g',
-    packLabel: 'Pack 2x125g',
-    price: 1.40,
-    per100: { kcal: 158, p: 3.4, c: 31.5, g: 1.8 }
-  },
-  pasta_100_integral: {
-    id: 'pasta_100_integral',
-    name: 'Pasta 100% integral (hélices/macarrones) Hacendado',
-    store: 'Mercadona',
-    cat: 'Despensa',
-    unitType: 'g',
-    packLabel: 'Paquete 500 g',
-    price: 1.15,
-    per100: { kcal: 348, p: 13.0, c: 65.0, g: 2.5 }
-  },
-  patata_asada: {
-    id: 'patata_asada',
-    name: 'Patata especial horno / microondas (Mercadona)',
-    store: 'Mercadona',
-    cat: 'Fruta y Verdura',
-    unitType: 'g',
-    packLabel: 'Malla 2 kg',
-    price: 2.75,
-    per100: { kcal: 77, p: 2.0, c: 17.0, g: 0.1 }
-  },
-  boniato: {
-    id: 'boniato',
-    name: 'Boniato / Batata fresca (Mercadona)',
-    store: 'Mercadona',
-    cat: 'Fruta y Verdura',
-    unitType: 'g',
-    packLabel: 'Granel 1 kg',
-    price: 1.95,
-    per100: { kcal: 86, p: 1.6, c: 20.1, g: 0.1 }
-  },
-  quinoa_vasito: {
-    id: 'quinoa_vasito',
-    name: 'Vasito quinoa blanca y roja Hacendado',
-    store: 'Mercadona',
-    cat: 'Despensa',
-    unitType: 'g',
-    packLabel: 'Pack 2x125g',
-    price: 1.85,
-    per100: { kcal: 162, p: 5.2, c: 24.5, g: 4.2 }
-  },
-
-  // VERDURAS, FRUTAS Y GRASAS SALUDABLES
-  brocoli: {
-    id: 'brocoli',
-    name: 'Brócoli fresco / floretes Hacendado',
-    store: 'Mercadona',
-    cat: 'Fruta y Verdura',
-    unitType: 'g',
-    packLabel: 'Pieza ~450 g',
-    price: 1.35,
-    per100: { kcal: 34, p: 2.8, c: 4.0, g: 0.4 }
-  },
-  esparragos_verdes: {
-    id: 'esparragos_verdes',
-    name: 'Espárragos verdes manojo (Mercadona)',
-    store: 'Mercadona',
-    cat: 'Fruta y Verdura',
-    unitType: 'g',
-    packLabel: 'Manojo 300 g',
-    price: 2.45,
-    per100: { kcal: 20, p: 2.2, c: 1.9, g: 0.2 }
-  },
-  ensalada_mezclum: {
-    id: 'ensalada_mezclum',
-    name: 'Bolsa ensalada brotes tiernos / mezclum Hacendado',
-    store: 'Mercadona',
-    cat: 'Fruta y Verdura',
-    unitType: 'g',
-    packLabel: 'Bolsa 175 g',
-    price: 1.15,
-    per100: { kcal: 18, p: 1.4, c: 2.1, g: 0.3 }
-  },
-  gazpacho_tradicional: {
-    id: 'gazpacho_tradicional',
-    name: 'Gazpacho tradicional refrigerado Hacendado',
-    store: 'Mercadona',
-    cat: 'Fruta y Verdura',
-    unitType: 'ml',
-    packLabel: 'Botella 1 L',
-    price: 1.85,
-    per100: { kcal: 44, p: 0.8, c: 4.1, g: 2.6 }
-  },
-  crema_verduras: {
-    id: 'crema_verduras',
-    name: 'Crema de verduras / calabacín Hacendado',
-    store: 'Mercadona',
-    cat: 'Despensa',
-    unitType: 'ml',
-    packLabel: 'Brik 500 ml',
-    price: 1.40,
-    per100: { kcal: 36, p: 0.9, c: 4.2, g: 1.6 }
-  },
-  arandanos_frescos: {
-    id: 'arandanos_frescos',
-    name: 'Arándanos frescos tarrina (Mercadona)',
-    store: 'Mercadona',
-    cat: 'Fruta y Verdura',
-    unitType: 'g',
-    packLabel: 'Tarrina 250 g',
-    price: 2.50,
-    per100: { kcal: 57, p: 0.7, c: 12.0, g: 0.3 }
-  },
-  kiwi_verde: {
-    id: 'kiwi_verde',
-    name: 'Kiwi verde / amarillo (Mercadona)',
-    store: 'Mercadona',
-    cat: 'Fruta y Verdura',
-    unitType: 'ud',
-    gramsPerUnit: 85,
-    packLabel: 'Bandeja 1 kg',
-    price: 2.80,
-    per100: { kcal: 61, p: 1.1, c: 11.5, g: 0.5 }
-  },
-  pina_natural: {
-    id: 'pina_natural',
-    name: 'Piña natural cortada en su jugo Hacendado',
-    store: 'Mercadona',
-    cat: 'Fruta y Verdura',
-    unitType: 'g',
-    packLabel: 'Tarrina 350 g',
-    price: 2.25,
-    per100: { kcal: 50, p: 0.5, c: 12.0, g: 0.1 }
-  },
-  aove: {
-    id: 'aove',
-    name: 'Aceite de Oliva Virgen Extra Hacendado',
-    store: 'Mercadona',
-    cat: 'Despensa',
-    unitType: 'ml',
-    packLabel: 'Botella 1 L',
-    price: 7.90,
-    per100: { kcal: 884, p: 0.0, c: 0.0, g: 100.0 }
-  },
-  nueces_naturales: {
-    id: 'nueces_naturales',
-    name: 'Nueces naturales peladas Hacendado',
-    store: 'Mercadona',
-    cat: 'Despensa',
-    unitType: 'g',
-    packLabel: 'Bolsa 200 g',
-    price: 2.45,
-    per100: { kcal: 654, p: 15.2, c: 7.0, g: 65.2 }
-  },
-  aguacate: {
-    id: 'aguacate',
-    name: 'Aguacate Hass maduro (Mercadona)',
-    store: 'Mercadona',
-    cat: 'Fruta y Verdura',
-    unitType: 'g',
-    packLabel: 'Malla 500 g',
-    price: 2.35,
-    per100: { kcal: 160, p: 2.0, c: 1.8, g: 14.7 }
-  },
-  whey_prozis: {
-    id: 'whey_prozis',
-    name: '100% Real Whey Protein (Prozis)',
-    store: 'Prozis',
-    cat: 'Suplementación',
-    unitType: 'g',
-    packLabel: 'Bolsa 1 kg',
-    price: 24.99,
-    per100: { kcal: 382, p: 76.0, c: 6.5, g: 5.2 }
+/* Patrones (inglés y español) para avisar si añades un ejercicio propio que choca con la lesión */
+const PATRONES_BLOQUEADOS = [
+  { rx: /overhead|military|shoulder press|arnold|push press|jerk|snatch|thruster|press (militar|sobre la cabeza|tras nuca)|press de hombro|sobre la cabeza|behind the neck|tras nuca|upright row|remo al ment[oó]n/i, motivo: 'Trabajo por encima de la cabeza / hombro en elevación con carga' },
+  { rx: /\bdips?\b|fondos/i, motivo: 'Fondos: carga muy alta sobre el supraespinoso' },
+  { rx: /fl(y|ye|yes)\b|flies|aperturas?|pec deck|crossover|cruces? en polea|contractora/i, motivo: 'Aperturas abiertas: estiran el hombro bajo carga' },
+  { rx: /pull[- ]?ups?|chin[- ]?ups?|dominadas?|muscle up|hanging|colgad/i, motivo: 'Tracción colgado con el hombro en elevación' },
+  { rx: /(barbell|ez|barra z|predicador|preacher|spider|concentration|concentrado).*curl|curl.*(barra|predicador|concentrado)|dumbbell (bicep )?curl|curl de b[ií]ceps con mancuernas/i, excepto: /wrist|mu[ñn]eca|reverse|inverso|hammer|martillo/i, motivo: 'Curl supino con carga: castiga la inserción distal del bíceps' },
+  { rx: /skull|rompecr[aá]neos|french press|press franc[eé]s|tr[ií]ceps.*(sobre la cabeza|overhead)/i, motivo: 'Tríceps con el brazo por encima de la cabeza / codo bajo carga' },
+  { rx: /neck press|guillotine|cuello|wide.?grip bench|banca.*(agarre ancho)/i, motivo: 'Press de cuello / agarre ancho' },
+  { rx: /zercher/i, motivo: 'Carga en el pliegue del codo (bíceps distal)' }
+];
+function esEjercicioSeguro(nombre) {
+  for (const p of PATRONES_BLOQUEADOS) {
+    if (p.excepto && p.excepto.test(nombre || '')) continue;
+    if (p.rx.test(nombre || '')) return { ok: false, motivo: p.motivo };
   }
+  return { ok: true, motivo: '' };
+}
+
+const GRUPOS = ['Pecho','Espalda','Hombro','Bíceps','Tríceps','Antebrazo','Cuádriceps','Isquiotibiales','Glúteos','Gemelos','Abdominales','Cadera'];
+const CATEGORIAS_ALIMENTO = ['Desayuno y cereales','Panes y tortillas','Huevos y claras','Lácteos y +Proteínas','Carnes magras','Pescado azul','Pescado blanco y marisco','Legumbres y vegetales proteicos','Arroz, pasta y tubérculos','Verduras','Frutas','Frutos secos y semillas','Aceites y otros','Suplementos'];
+
+/* ================= ALIMENTOS ================= */
+const ALIMENTOS = [
+  {"id":"copos-de-avena-integral-hacendado","nombre":"Copos de avena integral Hacendado","tienda":"Mercadona","categoria":"Desayuno y cereales","unidad":"g","kcal":372.0,"p":13.0,"c":58.0,"g":7.0,"precio":2.3,"precioPor":"kg","pack":500.0,"tags":["integral","bajoIG","fibra"],"salud":"ok"},
+  {"id":"salvado-de-trigo-hacendado","nombre":"Salvado de trigo Hacendado","tienda":"Mercadona","categoria":"Desayuno y cereales","unidad":"g","kcal":216.0,"p":15.5,"c":26.0,"g":4.3,"precio":2.7,"precioPor":"kg","pack":500.0,"tags":["integral","bajoIG","fibra"],"salud":"ok"},
+  {"id":"muesli-sin-azucares-anadidos-hacendado","nombre":"Muesli sin azúcares añadidos Hacendado","tienda":"Mercadona","categoria":"Desayuno y cereales","unidad":"g","kcal":360.0,"p":10.0,"c":58.0,"g":8.0,"precio":4.3,"precioPor":"kg","pack":500.0,"tags":["integral","fibra"],"salud":"ok"},
+  {"id":"crema-de-cacahuete-100-hacendado","nombre":"Crema de cacahuete 100% Hacendado","tienda":"Mercadona","categoria":"Desayuno y cereales","unidad":"g","kcal":600.0,"p":26.0,"c":12.0,"g":50.0,"precio":7.43,"precioPor":"kg","pack":350.0,"tags":["grasaBuena","proteico"],"salud":"ok","nota":"Muy calórica: 1 cucharada ≈ 15 g"},
+  {"id":"cacao-puro-en-polvo-sin-azucar-hacendado","nombre":"Cacao puro en polvo sin azúcar Hacendado","tienda":"Mercadona","categoria":"Desayuno y cereales","unidad":"g","kcal":230.0,"p":20.0,"c":14.0,"g":12.0,"precio":9.0,"precioPor":"kg","pack":250.0,"tags":["bajoIG"],"salud":"ok"},
+  {"id":"tortitas-de-arroz-integral-hacendado","nombre":"Tortitas de arroz integral Hacendado","tienda":"Mercadona","categoria":"Desayuno y cereales","unidad":"ud","gUd":8.5,"kcal":385.0,"p":8.0,"c":81.0,"g":3.0,"precio":0.079,"precioPor":"ud","pack":14.0,"tags":["integral"],"salud":"ok","nota":"IG medio-alto: combinar con proteína"},
+  {"id":"pan-de-molde-100-integral-hacendado","nombre":"Pan de molde 100% integral Hacendado","tienda":"Mercadona","categoria":"Panes y tortillas","unidad":"ud","gUd":30.0,"kcal":245.0,"p":10.5,"c":40.0,"g":3.5,"precio":0.1,"precioPor":"ud","pack":16.0,"tags":["integral","fibra"],"salud":"ok"},
+  {"id":"pan-de-centeno-100-integral-hacendado","nombre":"Pan de centeno 100% integral Hacendado","tienda":"Mercadona","categoria":"Panes y tortillas","unidad":"ud","gUd":25.0,"kcal":220.0,"p":7.0,"c":43.0,"g":1.5,"precio":0.091,"precioPor":"ud","pack":16.0,"tags":["integral","fibra","bajoIG"],"salud":"ok"},
+  {"id":"pan-de-espelta-integral-hacendado","nombre":"Pan de espelta integral Hacendado","tienda":"Mercadona","categoria":"Panes y tortillas","unidad":"ud","gUd":30.0,"kcal":255.0,"p":10.0,"c":47.0,"g":2.0,"precio":0.114,"precioPor":"ud","pack":14.0,"tags":["integral","fibra"],"salud":"ok"},
+  {"id":"tortillas-de-trigo-integral-hacendado","nombre":"Tortillas de trigo integral Hacendado","tienda":"Mercadona","categoria":"Panes y tortillas","unidad":"ud","gUd":40.0,"kcal":295.0,"p":9.5,"c":49.0,"g":6.0,"precio":0.181,"precioPor":"ud","pack":8.0,"tags":["integral"],"salud":"ok"},
+  {"id":"tostadas-integrales-finas-hacendado","nombre":"Tostadas integrales finas Hacendado","tienda":"Mercadona","categoria":"Panes y tortillas","unidad":"ud","gUd":8.0,"kcal":395.0,"p":12.0,"c":68.0,"g":6.5,"precio":0.037,"precioPor":"ud","pack":34.0,"tags":["integral","fibra"],"salud":"ok"},
+  {"id":"barra-de-pan-integral-panaderia","nombre":"Barra de pan integral (panadería)","tienda":"Hiperber","categoria":"Panes y tortillas","unidad":"ud","gUd":250.0,"kcal":240.0,"p":9.0,"c":44.0,"g":2.0,"precio":1.1,"precioPor":"ud","pack":1.0,"tags":["integral","fibra"],"salud":"ok"},
+  {"id":"huevos-m-hacendado-docena","nombre":"Huevos M Hacendado (docena)","tienda":"Mercadona","categoria":"Huevos y claras","unidad":"ud","gUd":50.0,"kcal":143.0,"p":12.5,"c":0.7,"g":9.8,"precio":0.204,"precioPor":"ud","pack":12.0,"tags":["proteico"],"salud":"ok","nota":"Peso comestible aprox. 50 g por huevo"},
+  {"id":"huevos-camperos-l-hacendado","nombre":"Huevos camperos L Hacendado","tienda":"Mercadona","categoria":"Huevos y claras","unidad":"ud","gUd":55.0,"kcal":143.0,"p":12.5,"c":0.7,"g":9.8,"precio":0.267,"precioPor":"ud","pack":12.0,"tags":["proteico"],"salud":"ok"},
+  {"id":"claras-de-huevo-pasteurizadas-hacendado","nombre":"Claras de huevo pasteurizadas Hacendado","tienda":"Mercadona","categoria":"Huevos y claras","unidad":"ml","kcal":47.0,"p":10.5,"c":0.7,"g":0.2,"precio":2.75,"precioPor":"l","pack":1000.0,"tags":["proteico","magro"],"salud":"ok"},
+  {"id":"huevos-cocidos-pelados-hacendado","nombre":"Huevos cocidos pelados Hacendado","tienda":"Mercadona","categoria":"Huevos y claras","unidad":"ud","gUd":50.0,"kcal":144.0,"p":12.5,"c":0.6,"g":10.0,"precio":0.383,"precioPor":"ud","pack":6.0,"tags":["proteico"],"salud":"ok"},
+  {"id":"huevos-m-docena","nombre":"Huevos M (docena)","tienda":"Hiperber","categoria":"Huevos y claras","unidad":"ud","gUd":50.0,"kcal":143.0,"p":12.5,"c":0.7,"g":9.8,"precio":0.217,"precioPor":"ud","pack":12.0,"tags":["proteico"],"salud":"ok"},
+  {"id":"skyr-natural-hacendado","nombre":"Skyr natural Hacendado","tienda":"Mercadona","categoria":"Lácteos y +Proteínas","unidad":"g","kcal":63.0,"p":11.0,"c":4.0,"g":0.2,"precio":4.11,"precioPor":"kg","pack":450.0,"tags":["proteico","magro"],"salud":"ok"},
+  {"id":"yogur-proteinas-natural-hacendado","nombre":"Yogur +Proteínas natural Hacendado","tienda":"Mercadona","categoria":"Lácteos y +Proteínas","unidad":"g","kcal":58.0,"p":10.0,"c":4.5,"g":0.2,"precio":4.2,"precioPor":"kg","pack":500.0,"tags":["proteico","magro"],"salud":"ok"},
+  {"id":"yogur-proteinas-sabor-vainilla-hacendado","nombre":"Yogur +Proteínas sabor vainilla Hacendado","tienda":"Mercadona","categoria":"Lácteos y +Proteínas","unidad":"g","kcal":64.0,"p":9.5,"c":6.0,"g":0.2,"precio":4.2,"precioPor":"kg","pack":500.0,"tags":["proteico"],"salud":"ok"},
+  {"id":"queso-batido-0-m-g-hacendado","nombre":"Queso batido 0% M.G. Hacendado","tienda":"Mercadona","categoria":"Lácteos y +Proteínas","unidad":"g","kcal":46.0,"p":8.0,"c":3.7,"g":0.2,"precio":2.6,"precioPor":"kg","pack":500.0,"tags":["proteico","magro"],"salud":"ok"},
+  {"id":"queso-fresco-tipo-cottage-hacendado","nombre":"Queso fresco tipo cottage Hacendado","tienda":"Mercadona","categoria":"Lácteos y +Proteínas","unidad":"g","kcal":98.0,"p":11.0,"c":3.4,"g":4.3,"precio":7.0,"precioPor":"kg","pack":200.0,"tags":["proteico"],"salud":"ok"},
+  {"id":"queso-fresco-de-burgos-0-m-g-hacendado","nombre":"Queso fresco de Burgos 0% M.G. Hacendado","tienda":"Mercadona","categoria":"Lácteos y +Proteínas","unidad":"g","kcal":70.0,"p":13.0,"c":3.5,"g":0.5,"precio":4.6,"precioPor":"kg","pack":500.0,"tags":["proteico","magro"],"salud":"ok"},
+  {"id":"mozzarella-fresca-hacendado","nombre":"Mozzarella fresca Hacendado","tienda":"Mercadona","categoria":"Lácteos y +Proteínas","unidad":"g","kcal":245.0,"p":18.0,"c":1.0,"g":19.0,"precio":8.4,"precioPor":"kg","pack":125.0,"tags":["grasaSat","moderar"],"salud":"moderar","nota":"Grasa saturada alta: ocasional"},
+  {"id":"parmesano-rallado-hacendado","nombre":"Parmesano rallado Hacendado","tienda":"Mercadona","categoria":"Lácteos y +Proteínas","unidad":"g","kcal":392.0,"p":33.0,"c":0.5,"g":28.0,"precio":27.5,"precioPor":"kg","pack":80.0,"tags":["grasaSat","sal","moderar"],"salud":"moderar","nota":"Usar en pequeña cantidad"},
+  {"id":"leche-semidesnatada-hacendado","nombre":"Leche semidesnatada Hacendado","tienda":"Mercadona","categoria":"Lácteos y +Proteínas","unidad":"ml","kcal":46.0,"p":3.2,"c":4.7,"g":1.6,"precio":0.89,"precioPor":"l","pack":1000.0,"tags":[],"salud":"ok"},
+  {"id":"leche-desnatada-hacendado","nombre":"Leche desnatada Hacendado","tienda":"Mercadona","categoria":"Lácteos y +Proteínas","unidad":"ml","kcal":33.0,"p":3.3,"c":4.8,"g":0.1,"precio":0.89,"precioPor":"l","pack":1000.0,"tags":["magro"],"salud":"ok"},
+  {"id":"bebida-de-soja-sin-azucares-hacendado","nombre":"Bebida de soja sin azúcares Hacendado","tienda":"Mercadona","categoria":"Lácteos y +Proteínas","unidad":"ml","kcal":34.0,"p":3.3,"c":0.9,"g":1.9,"precio":0.99,"precioPor":"l","pack":1000.0,"tags":["vegetal","bajoIG"],"salud":"ok"},
+  {"id":"kefir-natural-hacendado","nombre":"Kéfir natural Hacendado","tienda":"Mercadona","categoria":"Lácteos y +Proteínas","unidad":"ml","kcal":56.0,"p":3.3,"c":4.2,"g":2.8,"precio":2.7,"precioPor":"l","pack":500.0,"tags":[],"salud":"ok"},
+  {"id":"yogur-natural-desnatado-hacendado","nombre":"Yogur natural desnatado Hacendado","tienda":"Mercadona","categoria":"Lácteos y +Proteínas","unidad":"g","kcal":42.0,"p":4.3,"c":5.8,"g":0.1,"precio":2.1,"precioPor":"kg","pack":500.0,"tags":["magro"],"salud":"ok"},
+  {"id":"yogur-griego-natural-0-m-g-hacendado","nombre":"Yogur griego natural 0% M.G. Hacendado","tienda":"Mercadona","categoria":"Lácteos y +Proteínas","unidad":"g","kcal":54.0,"p":10.0,"c":4.0,"g":0.2,"precio":2.7,"precioPor":"kg","pack":500.0,"tags":["proteico","magro"],"salud":"ok"},
+  {"id":"pechuga-de-pollo-fileteada-hacendado","nombre":"Pechuga de pollo fileteada Hacendado","tienda":"Mercadona","categoria":"Carnes magras","unidad":"g","kcal":110.0,"p":23.0,"c":0.0,"g":1.6,"precio":6.95,"precioPor":"kg","pack":1000.0,"tags":["proteico","magro"],"salud":"ok","nota":"Peso en crudo"},
+  {"id":"pechuga-de-pavo-fileteada-hacendado","nombre":"Pechuga de pavo fileteada Hacendado","tienda":"Mercadona","categoria":"Carnes magras","unidad":"g","kcal":105.0,"p":24.0,"c":0.0,"g":1.0,"precio":8.95,"precioPor":"kg","pack":1000.0,"tags":["proteico","magro"],"salud":"ok","nota":"Peso en crudo"},
+  {"id":"pechuga-de-pollo-cocida-en-lonchas-hacendado","nombre":"Pechuga de pollo cocida en lonchas Hacendado","tienda":"Mercadona","categoria":"Carnes magras","unidad":"g","kcal":92.0,"p":17.0,"c":1.5,"g":2.0,"precio":8.75,"precioPor":"kg","pack":200.0,"tags":["proteico","sal","moderar"],"salud":"moderar","nota":"Fiambre: sodio medio-alto"},
+  {"id":"pechuga-de-pavo-cocida-en-lonchas-hacendado","nombre":"Pechuga de pavo cocida en lonchas Hacendado","tienda":"Mercadona","categoria":"Carnes magras","unidad":"g","kcal":90.0,"p":17.0,"c":2.0,"g":1.5,"precio":8.0,"precioPor":"kg","pack":200.0,"tags":["proteico","sal","moderar"],"salud":"moderar","nota":"Fiambre: sodio medio-alto"},
+  {"id":"jamon-cocido-extra-hacendado","nombre":"Jamón cocido extra Hacendado","tienda":"Mercadona","categoria":"Carnes magras","unidad":"g","kcal":100.0,"p":17.0,"c":1.0,"g":3.0,"precio":7.75,"precioPor":"kg","pack":200.0,"tags":["proteico","sal","moderar"],"salud":"moderar"},
+  {"id":"jamon-curado-loncheado-hacendado","nombre":"Jamón curado loncheado Hacendado","tienda":"Mercadona","categoria":"Carnes magras","unidad":"g","kcal":241.0,"p":31.0,"c":0.5,"g":13.0,"precio":25.0,"precioPor":"kg","pack":100.0,"tags":["proteico","sal","moderar"],"salud":"moderar","nota":"Sodio alto: ocasional"},
+  {"id":"solomillo-de-cerdo-hacendado","nombre":"Solomillo de cerdo Hacendado","tienda":"Mercadona","categoria":"Carnes magras","unidad":"g","kcal":115.0,"p":21.0,"c":0.0,"g":3.3,"precio":8.9,"precioPor":"kg","pack":1000.0,"tags":["proteico","magro"],"salud":"ok","nota":"Peso en crudo"},
+  {"id":"lomo-de-cerdo-magro-fileteado-hacendado","nombre":"Lomo de cerdo magro fileteado Hacendado","tienda":"Mercadona","categoria":"Carnes magras","unidad":"g","kcal":145.0,"p":21.0,"c":0.0,"g":6.5,"precio":7.25,"precioPor":"kg","pack":1000.0,"tags":["proteico"],"salud":"ok","nota":"Peso en crudo"},
+  {"id":"babilla-de-ternera-fileteada-hacendado","nombre":"Babilla de ternera fileteada Hacendado","tienda":"Mercadona","categoria":"Carnes magras","unidad":"g","kcal":130.0,"p":21.0,"c":0.0,"g":4.5,"precio":12.5,"precioPor":"kg","pack":1000.0,"tags":["proteico","magro"],"salud":"ok","nota":"Peso en crudo"},
+  {"id":"carne-picada-de-ternera-5-m-g-hacendado","nombre":"Carne picada de ternera 5% M.G. Hacendado","tienda":"Mercadona","categoria":"Carnes magras","unidad":"g","kcal":128.0,"p":20.0,"c":0.0,"g":5.0,"precio":9.5,"precioPor":"kg","pack":1000.0,"tags":["proteico"],"salud":"ok","nota":"Peso en crudo"},
+  {"id":"burger-de-pavo-hacendado","nombre":"Burger de pavo Hacendado","tienda":"Mercadona","categoria":"Carnes magras","unidad":"g","kcal":130.0,"p":18.0,"c":2.0,"g":5.5,"precio":6.39,"precioPor":"kg","pack":360.0,"tags":["proteico"],"salud":"ok"},
+  {"id":"contramuslo-de-pollo-deshuesado-sin-piel-hacenda","nombre":"Contramuslo de pollo deshuesado sin piel Hacendado","tienda":"Mercadona","categoria":"Carnes magras","unidad":"g","kcal":125.0,"p":19.0,"c":0.0,"g":5.5,"precio":6.2,"precioPor":"kg","pack":1000.0,"tags":["proteico"],"salud":"ok","nota":"Peso en crudo"},
+  {"id":"carne-picada-de-pavo-hacendado","nombre":"Carne picada de pavo Hacendado","tienda":"Mercadona","categoria":"Carnes magras","unidad":"g","kcal":120.0,"p":19.5,"c":0.0,"g":4.5,"precio":8.5,"precioPor":"kg","pack":500.0,"tags":["proteico","magro"],"salud":"ok","nota":"Peso en crudo"},
+  {"id":"pechuga-de-pollo-mostrador","nombre":"Pechuga de pollo (mostrador)","tienda":"Hiperber","categoria":"Carnes magras","unidad":"g","kcal":110.0,"p":23.0,"c":0.0,"g":1.6,"precio":7.5,"precioPor":"kg","pack":1000.0,"tags":["proteico","magro"],"salud":"ok","nota":"Peso en crudo"},
+  {"id":"pechuga-de-pavo-mostrador","nombre":"Pechuga de pavo (mostrador)","tienda":"Hiperber","categoria":"Carnes magras","unidad":"g","kcal":105.0,"p":24.0,"c":0.0,"g":1.0,"precio":9.2,"precioPor":"kg","pack":1000.0,"tags":["proteico","magro"],"salud":"ok","nota":"Peso en crudo"},
+  {"id":"solomillo-de-cerdo-mostrador","nombre":"Solomillo de cerdo (mostrador)","tienda":"Hiperber","categoria":"Carnes magras","unidad":"g","kcal":115.0,"p":21.0,"c":0.0,"g":3.3,"precio":9.5,"precioPor":"kg","pack":1000.0,"tags":["proteico","magro"],"salud":"ok","nota":"Peso en crudo"},
+  {"id":"lomo-de-cerdo-magro-mostrador","nombre":"Lomo de cerdo magro (mostrador)","tienda":"Hiperber","categoria":"Carnes magras","unidad":"g","kcal":145.0,"p":21.0,"c":0.0,"g":6.5,"precio":7.9,"precioPor":"kg","pack":1000.0,"tags":["proteico"],"salud":"ok","nota":"Peso en crudo"},
+  {"id":"ternera-magra-picada-5-mostrador","nombre":"Ternera magra picada 5% (mostrador)","tienda":"Hiperber","categoria":"Carnes magras","unidad":"g","kcal":128.0,"p":20.0,"c":0.0,"g":5.0,"precio":10.5,"precioPor":"kg","pack":1000.0,"tags":["proteico"],"salud":"ok","nota":"Peso en crudo"},
+  {"id":"lomos-de-salmon-fresco","nombre":"Lomos de salmón fresco","tienda":"Mercadona","categoria":"Pescado azul","unidad":"g","kcal":205.0,"p":20.0,"c":0.0,"g":13.5,"precio":15.9,"precioPor":"kg","pack":1000.0,"tags":["omega3","proteico"],"salud":"ok","nota":"Peso en crudo, sin piel"},
+  {"id":"lomos-de-salmon-mostrador","nombre":"Lomos de salmón (mostrador)","tienda":"Hiperber","categoria":"Pescado azul","unidad":"g","kcal":205.0,"p":20.0,"c":0.0,"g":13.5,"precio":16.9,"precioPor":"kg","pack":1000.0,"tags":["omega3","proteico"],"salud":"ok","nota":"Peso en crudo, sin piel"},
+  {"id":"sardinillas-en-aceite-de-oliva-escurridas-hacend","nombre":"Sardinillas en aceite de oliva (escurridas) Hacendado","tienda":"Mercadona","categoria":"Pescado azul","unidad":"g","kcal":195.0,"p":22.0,"c":0.0,"g":12.0,"precio":17.06,"precioPor":"kg","pack":85.0,"tags":["omega3","proteico"],"salud":"ok"},
+  {"id":"filetes-de-caballa-en-aceite-de-oliva-escurridos","nombre":"Filetes de caballa en aceite de oliva (escurridos) Hacendado","tienda":"Mercadona","categoria":"Pescado azul","unidad":"g","kcal":225.0,"p":21.0,"c":0.0,"g":16.0,"precio":20.59,"precioPor":"kg","pack":85.0,"tags":["omega3","proteico"],"salud":"ok"},
+  {"id":"atun-claro-al-natural-hacendado-pack-3","nombre":"Atún claro al natural Hacendado (pack 3)","tienda":"Mercadona","categoria":"Pescado azul","unidad":"g","kcal":108.0,"p":24.0,"c":0.0,"g":1.0,"precio":15.71,"precioPor":"kg","pack":156.0,"tags":["proteico","magro"],"salud":"ok","nota":"Peso escurrido"},
+  {"id":"atun-claro-en-aceite-de-oliva-hacendado-escurrid","nombre":"Atún claro en aceite de oliva Hacendado (escurrido)","tienda":"Mercadona","categoria":"Pescado azul","unidad":"g","kcal":190.0,"p":25.0,"c":0.0,"g":10.0,"precio":16.99,"precioPor":"kg","pack":156.0,"tags":["proteico","omega3"],"salud":"ok","nota":"Peso escurrido"},
+  {"id":"mejillones-al-natural-hacendado","nombre":"Mejillones al natural Hacendado","tienda":"Mercadona","categoria":"Pescado azul","unidad":"g","kcal":85.0,"p":12.0,"c":3.5,"g":2.5,"precio":20.29,"precioPor":"kg","pack":69.0,"tags":["proteico","magro"],"salud":"ok"},
+  {"id":"salmon-ahumado-hacendado","nombre":"Salmón ahumado Hacendado","tienda":"Mercadona","categoria":"Pescado azul","unidad":"g","kcal":180.0,"p":20.0,"c":0.0,"g":11.0,"precio":29.5,"precioPor":"kg","pack":100.0,"tags":["omega3","sal","moderar"],"salud":"moderar","nota":"Sodio alto: ocasional"},
+  {"id":"boquerones-frescos","nombre":"Boquerones frescos","tienda":"Hiperber","categoria":"Pescado azul","unidad":"g","kcal":130.0,"p":19.0,"c":0.0,"g":6.0,"precio":6.9,"precioPor":"kg","pack":1000.0,"tags":["omega3","proteico"],"salud":"ok","nota":"Peso limpio"},
+  {"id":"sardinas-frescas","nombre":"Sardinas frescas","tienda":"Hiperber","categoria":"Pescado azul","unidad":"g","kcal":166.0,"p":19.0,"c":0.0,"g":10.0,"precio":5.9,"precioPor":"kg","pack":1000.0,"tags":["omega3","proteico"],"salud":"ok","nota":"Peso limpio"},
+  {"id":"caballa-fresca-filetes","nombre":"Caballa fresca (filetes)","tienda":"Hiperber","categoria":"Pescado azul","unidad":"g","kcal":202.0,"p":19.0,"c":0.0,"g":14.0,"precio":8.5,"precioPor":"kg","pack":1000.0,"tags":["omega3","proteico"],"salud":"ok","nota":"Peso limpio"},
+  {"id":"filetes-de-trucha","nombre":"Filetes de trucha","tienda":"Mercadona","categoria":"Pescado azul","unidad":"g","kcal":116.0,"p":20.0,"c":0.0,"g":4.0,"precio":8.9,"precioPor":"kg","pack":1000.0,"tags":["omega3","proteico","magro"],"salud":"ok"},
+  {"id":"lomos-de-merluza-congelados-hacendado","nombre":"Lomos de merluza congelados Hacendado","tienda":"Mercadona","categoria":"Pescado blanco y marisco","unidad":"g","kcal":71.0,"p":16.5,"c":0.0,"g":0.5,"precio":9.0,"precioPor":"kg","pack":800.0,"tags":["proteico","magro"],"salud":"ok","nota":"Peso en crudo"},
+  {"id":"merluza-fresca-filetes","nombre":"Merluza fresca (filetes)","tienda":"Hiperber","categoria":"Pescado blanco y marisco","unidad":"g","kcal":71.0,"p":16.5,"c":0.0,"g":0.5,"precio":11.9,"precioPor":"kg","pack":1000.0,"tags":["proteico","magro"],"salud":"ok","nota":"Peso en crudo"},
+  {"id":"bacalao-desalado-hacendado","nombre":"Bacalao desalado Hacendado","tienda":"Mercadona","categoria":"Pescado blanco y marisco","unidad":"g","kcal":80.0,"p":18.0,"c":0.0,"g":0.9,"precio":18.75,"precioPor":"kg","pack":400.0,"tags":["proteico","magro"],"salud":"ok"},
+  {"id":"filetes-de-lenguado","nombre":"Filetes de lenguado","tienda":"Hiperber","categoria":"Pescado blanco y marisco","unidad":"g","kcal":83.0,"p":17.0,"c":0.0,"g":1.4,"precio":13.9,"precioPor":"kg","pack":1000.0,"tags":["proteico","magro"],"salud":"ok"},
+  {"id":"filetes-de-lubina-o-dorada","nombre":"Filetes de lubina o dorada","tienda":"Hiperber","categoria":"Pescado blanco y marisco","unidad":"g","kcal":98.0,"p":19.0,"c":0.0,"g":2.5,"precio":11.5,"precioPor":"kg","pack":1000.0,"tags":["proteico","magro"],"salud":"ok"},
+  {"id":"filetes-de-pescadilla-congelados-hacendado","nombre":"Filetes de pescadilla congelados Hacendado","tienda":"Mercadona","categoria":"Pescado blanco y marisco","unidad":"g","kcal":74.0,"p":16.0,"c":0.0,"g":1.0,"precio":5.9,"precioPor":"kg","pack":1000.0,"tags":["proteico","magro"],"salud":"ok"},
+  {"id":"gambas-peladas-congeladas-hacendado","nombre":"Gambas peladas congeladas Hacendado","tienda":"Mercadona","categoria":"Pescado blanco y marisco","unidad":"g","kcal":74.0,"p":16.0,"c":0.3,"g":1.0,"precio":11.8,"precioPor":"kg","pack":500.0,"tags":["proteico","magro"],"salud":"ok"},
+  {"id":"sepia-limpia","nombre":"Sepia limpia","tienda":"Hiperber","categoria":"Pescado blanco y marisco","unidad":"g","kcal":72.0,"p":14.5,"c":1.0,"g":1.0,"precio":9.9,"precioPor":"kg","pack":1000.0,"tags":["proteico","magro"],"salud":"ok"},
+  {"id":"calamar-troceado-congelado-hacendado","nombre":"Calamar troceado congelado Hacendado","tienda":"Mercadona","categoria":"Pescado blanco y marisco","unidad":"g","kcal":75.0,"p":15.0,"c":1.0,"g":1.2,"precio":7.8,"precioPor":"kg","pack":500.0,"tags":["proteico","magro"],"salud":"ok"},
+  {"id":"rape-filetes","nombre":"Rape (filetes)","tienda":"Hiperber","categoria":"Pescado blanco y marisco","unidad":"g","kcal":77.0,"p":16.0,"c":0.0,"g":1.5,"precio":13.9,"precioPor":"kg","pack":1000.0,"tags":["proteico","magro"],"salud":"ok"},
+  {"id":"garbanzos-cocidos-hacendado-escurridos","nombre":"Garbanzos cocidos Hacendado (escurridos)","tienda":"Mercadona","categoria":"Legumbres y vegetales proteicos","unidad":"g","kcal":120.0,"p":7.0,"c":16.5,"g":2.5,"precio":2.23,"precioPor":"kg","pack":400.0,"tags":["fibra","vegetal","bajoIG"],"salud":"ok"},
+  {"id":"lentejas-cocidas-hacendado-escurridas","nombre":"Lentejas cocidas Hacendado (escurridas)","tienda":"Mercadona","categoria":"Legumbres y vegetales proteicos","unidad":"g","kcal":95.0,"p":7.4,"c":13.5,"g":0.7,"precio":2.23,"precioPor":"kg","pack":400.0,"tags":["fibra","vegetal","bajoIG"],"salud":"ok"},
+  {"id":"alubias-blancas-cocidas-hacendado-escurridas","nombre":"Alubias blancas cocidas Hacendado (escurridas)","tienda":"Mercadona","categoria":"Legumbres y vegetales proteicos","unidad":"g","kcal":98.0,"p":6.5,"c":13.0,"g":0.5,"precio":2.23,"precioPor":"kg","pack":400.0,"tags":["fibra","vegetal","bajoIG"],"salud":"ok"},
+  {"id":"garbanzos-secos-hacendado","nombre":"Garbanzos secos Hacendado","tienda":"Mercadona","categoria":"Legumbres y vegetales proteicos","unidad":"g","kcal":345.0,"p":20.0,"c":45.0,"g":5.5,"precio":3.2,"precioPor":"kg","pack":500.0,"tags":["fibra","vegetal","bajoIG"],"salud":"ok","nota":"Peso en seco"},
+  {"id":"lentejas-pardinas-secas-hacendado","nombre":"Lentejas pardinas secas Hacendado","tienda":"Mercadona","categoria":"Legumbres y vegetales proteicos","unidad":"g","kcal":320.0,"p":23.0,"c":46.0,"g":1.2,"precio":3.1,"precioPor":"kg","pack":500.0,"tags":["fibra","vegetal","bajoIG"],"salud":"ok","nota":"Peso en seco"},
+  {"id":"alubias-blancas-secas-hacendado","nombre":"Alubias blancas secas Hacendado","tienda":"Mercadona","categoria":"Legumbres y vegetales proteicos","unidad":"g","kcal":320.0,"p":22.0,"c":45.0,"g":1.5,"precio":3.5,"precioPor":"kg","pack":500.0,"tags":["fibra","vegetal","bajoIG"],"salud":"ok","nota":"Peso en seco"},
+  {"id":"tofu-natural-firme-hacendado","nombre":"Tofu natural firme Hacendado","tienda":"Mercadona","categoria":"Legumbres y vegetales proteicos","unidad":"g","kcal":125.0,"p":13.0,"c":1.5,"g":7.5,"precio":6.6,"precioPor":"kg","pack":250.0,"tags":["vegetal","proteico"],"salud":"ok"},
+  {"id":"hummus-clasico-hacendado","nombre":"Hummus clásico Hacendado","tienda":"Mercadona","categoria":"Legumbres y vegetales proteicos","unidad":"g","kcal":250.0,"p":7.0,"c":12.0,"g":19.0,"precio":5.4,"precioPor":"kg","pack":250.0,"tags":["vegetal","moderar"],"salud":"moderar","nota":"Calórico: ración ≈ 30 g"},
+  {"id":"arroz-integral-hacendado","nombre":"Arroz integral Hacendado","tienda":"Mercadona","categoria":"Arroz, pasta y tubérculos","unidad":"g","kcal":360.0,"p":7.5,"c":76.0,"g":2.7,"precio":1.55,"precioPor":"kg","pack":1000.0,"tags":["integral","fibra"],"salud":"ok","nota":"Peso en crudo"},
+  {"id":"arroz-basmati-hacendado","nombre":"Arroz basmati Hacendado","tienda":"Mercadona","categoria":"Arroz, pasta y tubérculos","unidad":"g","kcal":350.0,"p":8.0,"c":77.0,"g":0.6,"precio":1.85,"precioPor":"kg","pack":1000.0,"tags":["medioIG"],"salud":"ok","nota":"Peso en crudo"},
+  {"id":"arroz-integral-cocido-vasito-hacendado","nombre":"Arroz integral cocido (vasito) Hacendado","tienda":"Mercadona","categoria":"Arroz, pasta y tubérculos","unidad":"g","kcal":125.0,"p":3.0,"c":24.0,"g":1.5,"precio":5.8,"precioPor":"kg","pack":250.0,"tags":["integral"],"salud":"ok","nota":"Ya cocido"},
+  {"id":"espaguetis-integrales-hacendado","nombre":"Espaguetis integrales Hacendado","tienda":"Mercadona","categoria":"Arroz, pasta y tubérculos","unidad":"g","kcal":335.0,"p":13.0,"c":62.0,"g":2.5,"precio":2.1,"precioPor":"kg","pack":500.0,"tags":["integral","fibra"],"salud":"ok","nota":"Peso en crudo"},
+  {"id":"quinoa-hacendado","nombre":"Quinoa Hacendado","tienda":"Mercadona","categoria":"Arroz, pasta y tubérculos","unidad":"g","kcal":360.0,"p":14.0,"c":58.0,"g":6.0,"precio":7.0,"precioPor":"kg","pack":500.0,"tags":["integral","bajoIG","fibra"],"salud":"ok","nota":"Peso en crudo"},
+  {"id":"cuscus-integral-hacendado","nombre":"Cuscús integral Hacendado","tienda":"Mercadona","categoria":"Arroz, pasta y tubérculos","unidad":"g","kcal":345.0,"p":12.0,"c":66.0,"g":1.8,"precio":2.4,"precioPor":"kg","pack":500.0,"tags":["integral"],"salud":"ok","nota":"Peso en crudo"},
+  {"id":"patata","nombre":"Patata","tienda":"Hiperber","categoria":"Arroz, pasta y tubérculos","unidad":"g","kcal":77.0,"p":2.0,"c":17.0,"g":0.1,"precio":1.35,"precioPor":"kg","pack":1000.0,"tags":["medioIG"],"salud":"ok","nota":"Mejor cocida y enfriada"},
+  {"id":"boniato","nombre":"Boniato","tienda":"Hiperber","categoria":"Arroz, pasta y tubérculos","unidad":"g","kcal":89.0,"p":1.6,"c":20.5,"g":0.1,"precio":2.2,"precioPor":"kg","pack":1000.0,"tags":["medioIG","fibra"],"salud":"ok"},
+  {"id":"brocoli","nombre":"Brócoli","tienda":"Hiperber","categoria":"Verduras","unidad":"g","kcal":34.0,"p":2.8,"c":4.0,"g":0.4,"precio":2.3,"precioPor":"kg","pack":1000.0,"tags":["bajoIG","fibra"],"salud":"ok"},
+  {"id":"coliflor","nombre":"Coliflor","tienda":"Hiperber","categoria":"Verduras","unidad":"g","kcal":25.0,"p":2.0,"c":3.0,"g":0.3,"precio":1.9,"precioPor":"kg","pack":1000.0,"tags":["bajoIG","fibra"],"salud":"ok"},
+  {"id":"espinacas-frescas-hacendado-bolsa","nombre":"Espinacas frescas Hacendado (bolsa)","tienda":"Mercadona","categoria":"Verduras","unidad":"g","kcal":23.0,"p":2.9,"c":1.4,"g":0.4,"precio":6.6,"precioPor":"kg","pack":250.0,"tags":["bajoIG","fibra"],"salud":"ok"},
+  {"id":"calabacin","nombre":"Calabacín","tienda":"Hiperber","categoria":"Verduras","unidad":"g","kcal":17.0,"p":1.2,"c":2.0,"g":0.3,"precio":1.75,"precioPor":"kg","pack":1000.0,"tags":["bajoIG"],"salud":"ok"},
+  {"id":"berenjena","nombre":"Berenjena","tienda":"Hiperber","categoria":"Verduras","unidad":"g","kcal":25.0,"p":1.0,"c":3.5,"g":0.2,"precio":2.1,"precioPor":"kg","pack":1000.0,"tags":["bajoIG"],"salud":"ok"},
+  {"id":"pimiento-rojo","nombre":"Pimiento rojo","tienda":"Hiperber","categoria":"Verduras","unidad":"g","kcal":31.0,"p":1.0,"c":6.0,"g":0.3,"precio":3.2,"precioPor":"kg","pack":1000.0,"tags":["bajoIG"],"salud":"ok"},
+  {"id":"pimiento-verde","nombre":"Pimiento verde","tienda":"Hiperber","categoria":"Verduras","unidad":"g","kcal":20.0,"p":0.9,"c":3.0,"g":0.2,"precio":2.6,"precioPor":"kg","pack":1000.0,"tags":["bajoIG"],"salud":"ok"},
+  {"id":"tomate-pera","nombre":"Tomate pera","tienda":"Hiperber","categoria":"Verduras","unidad":"g","kcal":18.0,"p":0.9,"c":3.5,"g":0.2,"precio":2.2,"precioPor":"kg","pack":1000.0,"tags":["bajoIG"],"salud":"ok"},
+  {"id":"tomate-cherry","nombre":"Tomate cherry","tienda":"Mercadona","categoria":"Verduras","unidad":"g","kcal":20.0,"p":0.9,"c":3.5,"g":0.2,"precio":6.2,"precioPor":"kg","pack":250.0,"tags":["bajoIG"],"salud":"ok"},
+  {"id":"pepino","nombre":"Pepino","tienda":"Hiperber","categoria":"Verduras","unidad":"g","kcal":12.0,"p":0.6,"c":2.0,"g":0.1,"precio":1.4,"precioPor":"kg","pack":1000.0,"tags":["bajoIG"],"salud":"ok"},
+  {"id":"lechuga-romana","nombre":"Lechuga romana","tienda":"Hiperber","categoria":"Verduras","unidad":"ud","gUd":250.0,"kcal":15.0,"p":1.2,"c":1.5,"g":0.2,"precio":1.0,"precioPor":"ud","pack":1.0,"tags":["bajoIG"],"salud":"ok","nota":"Peso comestible aprox."},
+  {"id":"rucula-hacendado-bolsa","nombre":"Rúcula Hacendado (bolsa)","tienda":"Mercadona","categoria":"Verduras","unidad":"g","kcal":25.0,"p":2.6,"c":2.1,"g":0.7,"precio":11.2,"precioPor":"kg","pack":125.0,"tags":["bajoIG"],"salud":"ok"},
+  {"id":"cebolla","nombre":"Cebolla","tienda":"Hiperber","categoria":"Verduras","unidad":"g","kcal":40.0,"p":1.1,"c":8.5,"g":0.1,"precio":1.3,"precioPor":"kg","pack":1000.0,"tags":["bajoIG"],"salud":"ok"},
+  {"id":"zanahoria","nombre":"Zanahoria","tienda":"Hiperber","categoria":"Verduras","unidad":"g","kcal":36.0,"p":0.9,"c":7.5,"g":0.2,"precio":1.2,"precioPor":"kg","pack":1000.0,"tags":["medioIG"],"salud":"ok"},
+  {"id":"champinones-laminados","nombre":"Champiñones laminados","tienda":"Mercadona","categoria":"Verduras","unidad":"g","kcal":22.0,"p":3.1,"c":1.0,"g":0.3,"precio":5.5,"precioPor":"kg","pack":400.0,"tags":["bajoIG"],"salud":"ok"},
+  {"id":"judias-verdes","nombre":"Judías verdes","tienda":"Hiperber","categoria":"Verduras","unidad":"g","kcal":31.0,"p":1.8,"c":5.0,"g":0.2,"precio":3.5,"precioPor":"kg","pack":1000.0,"tags":["bajoIG","fibra"],"salud":"ok"},
+  {"id":"esparragos-verdes","nombre":"Espárragos verdes","tienda":"Hiperber","categoria":"Verduras","unidad":"g","kcal":20.0,"p":2.2,"c":2.0,"g":0.1,"precio":7.8,"precioPor":"kg","pack":1000.0,"tags":["bajoIG"],"salud":"ok"},
+  {"id":"calabaza","nombre":"Calabaza","tienda":"Hiperber","categoria":"Verduras","unidad":"g","kcal":26.0,"p":1.0,"c":5.5,"g":0.1,"precio":1.6,"precioPor":"kg","pack":1000.0,"tags":["medioIG"],"salud":"ok"},
+  {"id":"col-lombarda","nombre":"Col lombarda","tienda":"Hiperber","categoria":"Verduras","unidad":"g","kcal":31.0,"p":1.4,"c":5.5,"g":0.2,"precio":1.6,"precioPor":"kg","pack":1000.0,"tags":["bajoIG","fibra"],"salud":"ok"},
+  {"id":"coles-de-bruselas","nombre":"Coles de Bruselas","tienda":"Hiperber","categoria":"Verduras","unidad":"g","kcal":43.0,"p":3.4,"c":5.0,"g":0.3,"precio":3.5,"precioPor":"kg","pack":1000.0,"tags":["bajoIG","fibra"],"salud":"ok"},
+  {"id":"corazones-de-alcachofa-hacendado-bote","nombre":"Corazones de alcachofa Hacendado (bote)","tienda":"Mercadona","categoria":"Verduras","unidad":"g","kcal":30.0,"p":2.0,"c":4.0,"g":0.3,"precio":6.04,"precioPor":"kg","pack":240.0,"tags":["bajoIG","fibra"],"salud":"ok"},
+  {"id":"ensalada-mezcla-de-brotes-tiernos-hacendado","nombre":"Ensalada mezcla de brotes tiernos Hacendado","tienda":"Mercadona","categoria":"Verduras","unidad":"g","kcal":18.0,"p":1.5,"c":1.5,"g":0.3,"precio":8.67,"precioPor":"kg","pack":150.0,"tags":["bajoIG"],"salud":"ok"},
+  {"id":"gazpacho-hacendado","nombre":"Gazpacho Hacendado","tienda":"Mercadona","categoria":"Verduras","unidad":"ml","kcal":34.0,"p":0.7,"c":3.5,"g":2.0,"precio":1.55,"precioPor":"l","pack":1000.0,"tags":["bajoIG"],"salud":"ok"},
+  {"id":"menestra-de-verduras-congelada-hacendado","nombre":"Menestra de verduras congelada Hacendado","tienda":"Mercadona","categoria":"Verduras","unidad":"g","kcal":35.0,"p":2.5,"c":4.0,"g":0.5,"precio":1.55,"precioPor":"kg","pack":1000.0,"tags":["bajoIG","fibra"],"salud":"ok"},
+  {"id":"espinacas-congeladas-hacendado","nombre":"Espinacas congeladas Hacendado","tienda":"Mercadona","categoria":"Verduras","unidad":"g","kcal":25.0,"p":3.0,"c":1.2,"g":0.5,"precio":1.55,"precioPor":"kg","pack":1000.0,"tags":["bajoIG","fibra"],"salud":"ok"},
+  {"id":"brocoli-congelado-hacendado","nombre":"Brócoli congelado Hacendado","tienda":"Mercadona","categoria":"Verduras","unidad":"g","kcal":33.0,"p":3.0,"c":3.5,"g":0.4,"precio":1.75,"precioPor":"kg","pack":1000.0,"tags":["bajoIG","fibra"],"salud":"ok"},
+  {"id":"puerro","nombre":"Puerro","tienda":"Hiperber","categoria":"Verduras","unidad":"g","kcal":31.0,"p":1.5,"c":5.0,"g":0.3,"precio":2.5,"precioPor":"kg","pack":1000.0,"tags":["bajoIG"],"salud":"ok"},
+  {"id":"acelgas","nombre":"Acelgas","tienda":"Hiperber","categoria":"Verduras","unidad":"g","kcal":19.0,"p":1.8,"c":2.5,"g":0.2,"precio":2.2,"precioPor":"kg","pack":1000.0,"tags":["bajoIG"],"salud":"ok"},
+  {"id":"apio","nombre":"Apio","tienda":"Hiperber","categoria":"Verduras","unidad":"g","kcal":14.0,"p":0.7,"c":1.5,"g":0.2,"precio":1.9,"precioPor":"kg","pack":1000.0,"tags":["bajoIG"],"salud":"ok"},
+  {"id":"remolacha-cocida-envasada-hacendado","nombre":"Remolacha cocida envasada Hacendado","tienda":"Mercadona","categoria":"Verduras","unidad":"g","kcal":45.0,"p":1.7,"c":8.5,"g":0.1,"precio":2.8,"precioPor":"kg","pack":500.0,"tags":["medioIG"],"salud":"ok"},
+  {"id":"fresas-bandeja","nombre":"Fresas (bandeja)","tienda":"Mercadona","categoria":"Frutas","unidad":"g","kcal":32.0,"p":0.7,"c":6.0,"g":0.3,"precio":4.8,"precioPor":"kg","pack":500.0,"tags":["bajoIG","fibra"],"salud":"ok"},
+  {"id":"frutos-del-bosque-congelados-hacendado","nombre":"Frutos del bosque congelados Hacendado","tienda":"Mercadona","categoria":"Frutas","unidad":"g","kcal":43.0,"p":0.9,"c":8.0,"g":0.3,"precio":5.2,"precioPor":"kg","pack":500.0,"tags":["bajoIG","fibra"],"salud":"ok"},
+  {"id":"arandanos-bandeja","nombre":"Arándanos (bandeja)","tienda":"Mercadona","categoria":"Frutas","unidad":"g","kcal":57.0,"p":0.7,"c":12.0,"g":0.3,"precio":20.0,"precioPor":"kg","pack":125.0,"tags":["bajoIG","fibra"],"salud":"ok"},
+  {"id":"frambuesas-bandeja","nombre":"Frambuesas (bandeja)","tienda":"Mercadona","categoria":"Frutas","unidad":"g","kcal":43.0,"p":1.2,"c":5.5,"g":0.5,"precio":19.2,"precioPor":"kg","pack":125.0,"tags":["bajoIG","fibra"],"salud":"ok"},
+  {"id":"manzana-golden","nombre":"Manzana Golden","tienda":"Hiperber","categoria":"Frutas","unidad":"ud","gUd":170.0,"kcal":48.0,"p":0.3,"c":11.4,"g":0.2,"precio":0.367,"precioPor":"ud","pack":6.0,"tags":["bajoIG","fibra"],"salud":"ok"},
+  {"id":"pera-conferencia","nombre":"Pera Conferencia","tienda":"Hiperber","categoria":"Frutas","unidad":"ud","gUd":170.0,"kcal":52.0,"p":0.4,"c":11.5,"g":0.1,"precio":0.52,"precioPor":"ud","pack":5.0,"tags":["bajoIG","fibra"],"salud":"ok"},
+  {"id":"naranja-de-mesa","nombre":"Naranja de mesa","tienda":"Hiperber","categoria":"Frutas","unidad":"ud","gUd":150.0,"kcal":43.0,"p":0.9,"c":9.0,"g":0.2,"precio":0.417,"precioPor":"ud","pack":6.0,"tags":["bajoIG","fibra"],"salud":"ok"},
+  {"id":"mandarina","nombre":"Mandarina","tienda":"Hiperber","categoria":"Frutas","unidad":"ud","gUd":80.0,"kcal":40.0,"p":0.7,"c":9.0,"g":0.2,"precio":0.22,"precioPor":"ud","pack":10.0,"tags":["bajoIG"],"salud":"ok"},
+  {"id":"kiwi","nombre":"Kiwi","tienda":"Hiperber","categoria":"Frutas","unidad":"ud","gUd":75.0,"kcal":55.0,"p":1.1,"c":11.0,"g":0.5,"precio":0.417,"precioPor":"ud","pack":6.0,"tags":["bajoIG","fibra"],"salud":"ok"},
+  {"id":"pomelo-rosa","nombre":"Pomelo rosa","tienda":"Hiperber","categoria":"Frutas","unidad":"ud","gUd":200.0,"kcal":33.0,"p":0.7,"c":7.0,"g":0.1,"precio":0.633,"precioPor":"ud","pack":3.0,"tags":["bajoIG"],"salud":"ok"},
+  {"id":"aguacate-hass","nombre":"Aguacate Hass","tienda":"Hiperber","categoria":"Frutas","unidad":"ud","gUd":130.0,"kcal":160.0,"p":2.0,"c":1.8,"g":15.0,"precio":1.35,"precioPor":"ud","pack":1.0,"tags":["grasaBuena","fibra"],"salud":"ok","nota":"Peso comestible aprox."},
+  {"id":"almendra-cruda-hacendado","nombre":"Almendra cruda Hacendado","tienda":"Mercadona","categoria":"Frutos secos y semillas","unidad":"g","kcal":608.0,"p":21.0,"c":5.5,"g":53.0,"precio":12.25,"precioPor":"kg","pack":200.0,"tags":["grasaBuena","fibra"],"salud":"ok","nota":"Ración ≈ 25 g"},
+  {"id":"nueces-peladas-hacendado","nombre":"Nueces peladas Hacendado","tienda":"Mercadona","categoria":"Frutos secos y semillas","unidad":"g","kcal":690.0,"p":15.5,"c":5.0,"g":67.0,"precio":13.25,"precioPor":"kg","pack":200.0,"tags":["omega3","grasaBuena"],"salud":"ok","nota":"Ración ≈ 25 g"},
+  {"id":"anacardo-crudo-hacendado","nombre":"Anacardo crudo Hacendado","tienda":"Mercadona","categoria":"Frutos secos y semillas","unidad":"g","kcal":590.0,"p":18.0,"c":28.0,"g":45.0,"precio":12.75,"precioPor":"kg","pack":200.0,"tags":["grasaBuena"],"salud":"ok"},
+  {"id":"pistachos-pelados-sin-sal-hacendado","nombre":"Pistachos pelados sin sal Hacendado","tienda":"Mercadona","categoria":"Frutos secos y semillas","unidad":"g","kcal":590.0,"p":20.0,"c":17.0,"g":49.0,"precio":17.0,"precioPor":"kg","pack":200.0,"tags":["grasaBuena"],"salud":"ok"},
+  {"id":"avellanas-crudas-hacendado","nombre":"Avellanas crudas Hacendado","tienda":"Mercadona","categoria":"Frutos secos y semillas","unidad":"g","kcal":650.0,"p":15.0,"c":7.0,"g":62.0,"precio":14.5,"precioPor":"kg","pack":200.0,"tags":["grasaBuena"],"salud":"ok"},
+  {"id":"cacahuetes-tostados-sin-sal-hacendado","nombre":"Cacahuetes tostados sin sal Hacendado","tienda":"Mercadona","categoria":"Frutos secos y semillas","unidad":"g","kcal":600.0,"p":26.0,"c":10.0,"g":50.0,"precio":7.5,"precioPor":"kg","pack":200.0,"tags":["grasaBuena","proteico"],"salud":"ok"},
+  {"id":"semillas-de-chia-hacendado","nombre":"Semillas de chía Hacendado","tienda":"Mercadona","categoria":"Frutos secos y semillas","unidad":"g","kcal":445.0,"p":17.0,"c":5.0,"g":31.0,"precio":8.4,"precioPor":"kg","pack":250.0,"tags":["omega3","fibra"],"salud":"ok"},
+  {"id":"semillas-de-lino-hacendado","nombre":"Semillas de lino Hacendado","tienda":"Mercadona","categoria":"Frutos secos y semillas","unidad":"g","kcal":530.0,"p":19.0,"c":3.0,"g":42.0,"precio":7.6,"precioPor":"kg","pack":250.0,"tags":["omega3","fibra"],"salud":"ok"},
+  {"id":"pipas-de-calabaza-peladas-hacendado","nombre":"Pipas de calabaza peladas Hacendado","tienda":"Mercadona","categoria":"Frutos secos y semillas","unidad":"g","kcal":585.0,"p":30.0,"c":10.0,"g":46.0,"precio":11.75,"precioPor":"kg","pack":200.0,"tags":["grasaBuena","proteico"],"salud":"ok"},
+  {"id":"pipas-de-girasol-peladas-hacendado","nombre":"Pipas de girasol peladas Hacendado","tienda":"Mercadona","categoria":"Frutos secos y semillas","unidad":"g","kcal":590.0,"p":21.0,"c":12.0,"g":49.0,"precio":8.75,"precioPor":"kg","pack":200.0,"tags":["grasaBuena"],"salud":"ok"},
+  {"id":"mix-de-frutos-secos-naturales-hacendado","nombre":"Mix de frutos secos naturales Hacendado","tienda":"Mercadona","categoria":"Frutos secos y semillas","unidad":"g","kcal":620.0,"p":19.0,"c":7.0,"g":55.0,"precio":14.0,"precioPor":"kg","pack":200.0,"tags":["grasaBuena"],"salud":"ok"},
+  {"id":"aceite-de-oliva-virgen-extra-hacendado","nombre":"Aceite de oliva virgen extra Hacendado","tienda":"Mercadona","categoria":"Aceites y otros","unidad":"ml","kcal":822.0,"p":0.0,"c":0.0,"g":91.6,"precio":8.9,"precioPor":"l","pack":1000.0,"tags":["grasaBuena"],"salud":"ok","nota":"Per 100 ml. 1 cucharada ≈ 10 ml ≈ 82 kcal"},
+  {"id":"aceitunas-verdes-sin-hueso-hacendado","nombre":"Aceitunas verdes sin hueso Hacendado","tienda":"Mercadona","categoria":"Aceites y otros","unidad":"g","kcal":130.0,"p":1.0,"c":1.0,"g":13.0,"precio":6.67,"precioPor":"kg","pack":150.0,"tags":["sal","moderar"],"salud":"moderar"},
+  {"id":"tomate-natural-triturado-hacendado","nombre":"Tomate natural triturado Hacendado","tienda":"Mercadona","categoria":"Aceites y otros","unidad":"g","kcal":24.0,"p":1.2,"c":3.8,"g":0.1,"precio":2.0,"precioPor":"kg","pack":400.0,"tags":["bajoIG"],"salud":"ok"},
+  {"id":"chocolate-negro-85-cacao-hacendado","nombre":"Chocolate negro 85% cacao Hacendado","tienda":"Mercadona","categoria":"Aceites y otros","unidad":"g","kcal":570.0,"p":11.0,"c":19.0,"g":46.0,"precio":14.5,"precioPor":"kg","pack":100.0,"tags":["moderar"],"salud":"moderar","nota":"Ración ≈ 10–15 g"},
+  {"id":"prozis-100-real-whey-protein","nombre":"Prozis 100% Real Whey Protein","tienda":"Prozis","categoria":"Suplementos","unidad":"g","kcal":395.0,"p":76.0,"c":8.0,"g":6.5,"precio":26.99,"precioPor":"kg","pack":1000.0,"tags":["suplemento","proteico"],"salud":"ok","nota":"Valores orientativos: confirma la etiqueta del sabor. 30 g ≈ 23 g de proteína"},
+  {"id":"prozis-creatina-monohidrato-creapure","nombre":"Prozis Creatina monohidrato (Creapure)","tienda":"Prozis","categoria":"Suplementos","unidad":"g","kcal":0.0,"p":0.0,"c":0.0,"g":0.0,"precio":39.98,"precioPor":"kg","pack":500.0,"tags":["suplemento"],"salud":"ok","nota":"3–5 g al día, con agua; sin necesidad de fase de carga"},
+  {"id":"prozis-multi-prz-pro-multivitaminico","nombre":"Prozis Multi PRZ Pro (multivitamínico)","tienda":"Prozis","categoria":"Suplementos","unidad":"ud","gUd":1.2,"kcal":0.0,"p":0.0,"c":0.0,"g":0.0,"precio":0.333,"precioPor":"ud","pack":60.0,"tags":["suplemento"],"salud":"ok","nota":"Antes de tomarlo revisa la etiqueta: evita hierro añadido (tu ferritina es alta) y duplicar vitamina D"},
+  {"id":"prozis-vitamina-d3","nombre":"Prozis Vitamina D3","tienda":"Prozis","categoria":"Suplementos","unidad":"ud","gUd":0.3,"kcal":0.0,"p":0.0,"c":0.0,"g":0.0,"precio":0.056,"precioPor":"ud","pack":180.0,"tags":["suplemento"],"salud":"ok","nota":"Tu médico ya te ha pautado vitamina D mensual durante 4 meses: no la dupliques sin consultarlo"},
+  {"id":"prozis-omega-3-epa-dha","nombre":"Prozis Omega-3 (EPA/DHA)","tienda":"Prozis","categoria":"Suplementos","unidad":"ud","gUd":1.4,"kcal":900.0,"p":0.0,"c":0.0,"g":100.0,"precio":0.167,"precioPor":"ud","pack":90.0,"tags":["suplemento","omega3"],"salud":"ok","nota":"≈ 9 kcal por cápsula (1 g de aceite). Tomar con una comida"},
+  {"id":"pimiento-amarillo","nombre":"Pimiento amarillo","tienda":"Hiperber","categoria":"Verduras","unidad":"g","kcal":27.0,"p":1.0,"c":5.0,"g":0.2,"precio":3.4,"precioPor":"kg","pack":1000.0,"tags":["bajoIG"],"salud":"ok"},
+  {"id":"canonigos-hacendado-bolsa","nombre":"Canónigos Hacendado (bolsa)","tienda":"Mercadona","categoria":"Verduras","unidad":"g","kcal":21.0,"p":2.0,"c":1.0,"g":0.4,"precio":11.2,"precioPor":"kg","pack":125.0,"tags":["bajoIG"],"salud":"ok"},
+  {"id":"rabanos","nombre":"Rábanos","tienda":"Hiperber","categoria":"Verduras","unidad":"g","kcal":16.0,"p":0.7,"c":1.8,"g":0.1,"precio":2.5,"precioPor":"kg","pack":1000.0,"tags":["bajoIG"],"salud":"ok"},
+  {"id":"endivias","nombre":"Endivias","tienda":"Hiperber","categoria":"Verduras","unidad":"g","kcal":17.0,"p":1.0,"c":2.5,"g":0.1,"precio":3.5,"precioPor":"kg","pack":1000.0,"tags":["bajoIG"],"salud":"ok"},
+  {"id":"lechuga-iceberg","nombre":"Lechuga iceberg","tienda":"Hiperber","categoria":"Verduras","unidad":"ud","gUd":400.0,"kcal":14.0,"p":0.9,"c":1.5,"g":0.1,"precio":1.1,"precioPor":"ud","pack":1.0,"tags":["bajoIG"],"salud":"ok","nota":"Peso comestible aprox."},
+  {"id":"guisantes-congelados-hacendado","nombre":"Guisantes congelados Hacendado","tienda":"Mercadona","categoria":"Verduras","unidad":"g","kcal":70.0,"p":5.5,"c":9.0,"g":0.5,"precio":1.6,"precioPor":"kg","pack":1000.0,"tags":["medioIG","fibra"],"salud":"ok"},
+  {"id":"ciruelas","nombre":"Ciruelas","tienda":"Hiperber","categoria":"Frutas","unidad":"ud","gUd":60.0,"kcal":46.0,"p":0.7,"c":10.0,"g":0.3,"precio":0.29,"precioPor":"ud","pack":10.0,"tags":["bajoIG"],"salud":"ok"},
+  {"id":"nectarina","nombre":"Nectarina","tienda":"Hiperber","categoria":"Frutas","unidad":"ud","gUd":140.0,"kcal":44.0,"p":1.0,"c":9.0,"g":0.3,"precio":0.56,"precioPor":"ud","pack":5.0,"tags":["bajoIG"],"salud":"ok"},
+  {"id":"cerezas","nombre":"Cerezas","tienda":"Hiperber","categoria":"Frutas","unidad":"g","kcal":63.0,"p":1.0,"c":13.0,"g":0.2,"precio":5.9,"precioPor":"kg","pack":1000.0,"tags":["medioIG"],"salud":"ok"},
+  {"id":"melon","nombre":"Melón","tienda":"Hiperber","categoria":"Frutas","unidad":"g","kcal":34.0,"p":0.8,"c":7.5,"g":0.2,"precio":1.5,"precioPor":"kg","pack":1000.0,"tags":["medioIG"],"salud":"ok"},
+  {"id":"macarrones-integrales-hacendado","nombre":"Macarrones integrales Hacendado","tienda":"Mercadona","categoria":"Arroz, pasta y tubérculos","unidad":"g","kcal":335.0,"p":13.0,"c":62.0,"g":2.5,"precio":2.1,"precioPor":"kg","pack":500.0,"tags":["integral","fibra"],"salud":"ok","nota":"Peso en crudo"},
+  {"id":"bonito-del-norte-en-aceite-de-oliva-hacendado-es","nombre":"Bonito del norte en aceite de oliva Hacendado (escurrido)","tienda":"Mercadona","categoria":"Pescado azul","unidad":"g","kcal":185.0,"p":24.0,"c":0.0,"g":10.0,"precio":18.91,"precioPor":"kg","pack":156.0,"tags":["omega3","proteico"],"salud":"ok","nota":"Peso escurrido"},
+  {"id":"pavo-en-tacos-mostrador","nombre":"Pavo en tacos (mostrador)","tienda":"Hiperber","categoria":"Carnes magras","unidad":"g","kcal":105.0,"p":24.0,"c":0.0,"g":1.0,"precio":9.5,"precioPor":"kg","pack":1000.0,"tags":["proteico","magro"],"salud":"ok","nota":"Peso en crudo"},
+  {"id":"gambas-peladas-mostrador","nombre":"Gambas peladas (mostrador)","tienda":"Hiperber","categoria":"Pescado blanco y marisco","unidad":"g","kcal":74.0,"p":16.0,"c":0.3,"g":1.0,"precio":12.9,"precioPor":"kg","pack":1000.0,"tags":["proteico","magro"],"salud":"ok"}
+];
+
+/* ================= EJERCICIOS ================= */
+const EJERCICIOS = [
+  {"id":"Pushups","nombre":"Flexiones","en":"Pushups","grupo":"Pecho","musculos":["Pecho","Hombro","Tríceps"],"equipo":"Peso corporal","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"precaucion","nota":"Manos a la anchura de los hombros y codos a 45°; si duele, usa apoyo elevado (banco) en lugar de suelo.","frames":2},
+  {"id":"Pushups_Close_and_Wide_Hand_Positions","nombre":"Flexiones (manos juntas y separadas)","en":"Pushups (Close and Wide Hand Positions)","grupo":"Pecho","musculos":["Pecho","Hombro","Tríceps"],"equipo":"Peso corporal","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"precaucion","nota":"Manos a la anchura de los hombros y codos a 45°; si duele, usa apoyo elevado (banco) en lugar de suelo.","frames":2},
+  {"id":"Push-Ups_With_Feet_Elevated","nombre":"Flexiones con pies elevados","en":"Push-Ups With Feet Elevated","grupo":"Pecho","musculos":["Pecho","Hombro","Tríceps"],"equipo":"Peso corporal","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"precaucion","nota":"Manos a la anchura de los hombros y codos a 45°; si duele, usa apoyo elevado (banco) en lugar de suelo.","frames":2},
+  {"id":"Decline_Push-Up","nombre":"Flexiones declinadas","en":"Decline Push-Up","grupo":"Pecho","musculos":["Pecho","Hombro","Tríceps"],"equipo":"Peso corporal","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"precaucion","nota":"El declinado reduce la flexión de hombro y suele tolerarse mejor. Codos a ~45°, escápulas retraídas, para antes del dolor.","frames":2},
+  {"id":"Incline_Push-Up","nombre":"Flexión inclinada (manos elevadas)","en":"Incline Push-Up","grupo":"Pecho","musculos":["Pecho","Hombro","Tríceps"],"equipo":"Peso corporal","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"precaucion","nota":"Inclinación máxima de 15–30°: más ángulo aumenta la carga sobre el supraespinoso. Codos a ~45° del tronco y recorrido corto.","frames":2},
+  {"id":"Incline_Push-Up_Medium","nombre":"Flexión inclinada, apertura media","en":"Incline Push-Up Medium","grupo":"Pecho","musculos":["Pecho","Abdominales","Hombro","Tríceps"],"equipo":"Peso corporal","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"precaucion","nota":"Inclinación máxima de 15–30°: más ángulo aumenta la carga sobre el supraespinoso. Codos a ~45° del tronco y recorrido corto.","frames":2},
+  {"id":"Svend_Press","nombre":"Press Svend","en":"Svend Press","grupo":"Pecho","musculos":["Pecho","Antebrazo","Hombro","Tríceps"],"equipo":"Otro / máquina específica","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"precaucion","nota":"Codos a ~45° del tronco (no en cruz), escápulas retraídas y recorrido corto (para a 2–3 cm del pecho). Prioriza mancuernas/máquina con agarre neutro si hay molestia.","frames":2},
+  {"id":"Barbell_Bench_Press_-_Medium_Grip","nombre":"Press banca con barra, agarre medio","en":"Barbell Bench Press - Medium Grip","grupo":"Pecho","musculos":["Pecho","Hombro","Tríceps"],"equipo":"Barra","tipo":"Compuesto","nivel":"Principiante","descanso":120,"riesgo":"precaucion","nota":"Codos a ~45° del tronco (no en cruz), escápulas retraídas y recorrido corto (para a 2–3 cm del pecho). Prioriza mancuernas/máquina con agarre neutro si hay molestia.","frames":2},
+  {"id":"One_Arm_Dumbbell_Bench_Press","nombre":"Press banca con mancuerna a una mano","en":"One Arm Dumbbell Bench Press","grupo":"Pecho","musculos":["Pecho","Hombro","Tríceps"],"equipo":"Mancuernas","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"precaucion","nota":"Codos a ~45° del tronco (no en cruz), escápulas retraídas y recorrido corto (para a 2–3 cm del pecho). Prioriza mancuernas/máquina con agarre neutro si hay molestia.","frames":2},
+  {"id":"Dumbbell_Bench_Press","nombre":"Press banca con mancuernas","en":"Dumbbell Bench Press","grupo":"Pecho","musculos":["Pecho","Hombro","Tríceps"],"equipo":"Mancuernas","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"precaucion","nota":"Codos a ~45° del tronco (no en cruz), escápulas retraídas y recorrido corto (para a 2–3 cm del pecho). Prioriza mancuernas/máquina con agarre neutro si hay molestia.","frames":2},
+  {"id":"Decline_Barbell_Bench_Press","nombre":"Press banca declinado con barra","en":"Decline Barbell Bench Press","grupo":"Pecho","musculos":["Pecho","Hombro","Tríceps"],"equipo":"Barra","tipo":"Compuesto","nivel":"Principiante","descanso":120,"riesgo":"precaucion","nota":"El declinado reduce la flexión de hombro y suele tolerarse mejor. Codos a ~45°, escápulas retraídas, para antes del dolor.","frames":2},
+  {"id":"Smith_Machine_Bench_Press","nombre":"Press banca en Smith","en":"Smith Machine Bench Press","grupo":"Pecho","musculos":["Pecho","Hombro","Tríceps"],"equipo":"Máquina","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"precaucion","nota":"Codos a ~45° del tronco (no en cruz), escápulas retraídas y recorrido corto (para a 2–3 cm del pecho). Prioriza mancuernas/máquina con agarre neutro si hay molestia.","frames":2},
+  {"id":"Barbell_Incline_Bench_Press_-_Medium_Grip","nombre":"Press banca inclinado con barra, agarre medio","en":"Barbell Incline Bench Press - Medium Grip","grupo":"Pecho","musculos":["Pecho","Hombro","Tríceps"],"equipo":"Barra","tipo":"Compuesto","nivel":"Principiante","descanso":120,"riesgo":"precaucion","nota":"Inclinación máxima de 15–30°: más ángulo aumenta la carga sobre el supraespinoso. Codos a ~45° del tronco y recorrido corto.","frames":2},
+  {"id":"Smith_Machine_Incline_Bench_Press","nombre":"Press banca inclinado en Smith","en":"Smith Machine Incline Bench Press","grupo":"Pecho","musculos":["Pecho","Hombro","Tríceps"],"equipo":"Máquina","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"precaucion","nota":"Inclinación máxima de 15–30°: más ángulo aumenta la carga sobre el supraespinoso. Codos a ~45° del tronco y recorrido corto.","frames":2},
+  {"id":"Machine_Bench_Press","nombre":"Press de banca en máquina","en":"Machine Bench Press","grupo":"Pecho","musculos":["Pecho","Hombro","Tríceps"],"equipo":"Máquina","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"precaucion","nota":"Codos a ~45° del tronco (no en cruz), escápulas retraídas y recorrido corto (para a 2–3 cm del pecho). Prioriza mancuernas/máquina con agarre neutro si hay molestia.","frames":2},
+  {"id":"Leverage_Decline_Chest_Press","nombre":"Press de pecho declinado en máquina","en":"Leverage Decline Chest Press","grupo":"Pecho","musculos":["Pecho","Hombro","Tríceps"],"equipo":"Máquina","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"precaucion","nota":"El declinado reduce la flexión de hombro y suele tolerarse mejor. Codos a ~45°, escápulas retraídas, para antes del dolor.","frames":2},
+  {"id":"Leverage_Chest_Press","nombre":"Press de pecho en máquina","en":"Leverage Chest Press","grupo":"Pecho","musculos":["Pecho","Hombro","Tríceps"],"equipo":"Máquina","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"precaucion","nota":"Codos a ~45° del tronco (no en cruz), escápulas retraídas y recorrido corto (para a 2–3 cm del pecho). Prioriza mancuernas/máquina con agarre neutro si hay molestia.","frames":2},
+  {"id":"Cable_Chest_Press","nombre":"Press de pecho en polea","en":"Cable Chest Press","grupo":"Pecho","musculos":["Pecho","Hombro","Tríceps"],"equipo":"Polea","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"precaucion","nota":"Codos a ~45° del tronco (no en cruz), escápulas retraídas y recorrido corto (para a 2–3 cm del pecho). Prioriza mancuernas/máquina con agarre neutro si hay molestia.","frames":2},
+  {"id":"Standing_Cable_Chest_Press","nombre":"Press de pecho en polea, de pie","en":"Standing Cable Chest Press","grupo":"Pecho","musculos":["Pecho","Hombro","Tríceps"],"equipo":"Polea","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"precaucion","nota":"Codos a ~45° del tronco (no en cruz), escápulas retraídas y recorrido corto (para a 2–3 cm del pecho). Prioriza mancuernas/máquina con agarre neutro si hay molestia.","frames":2},
+  {"id":"Leverage_Incline_Chest_Press","nombre":"Press de pecho inclinado en máquina","en":"Leverage Incline Chest Press","grupo":"Pecho","musculos":["Pecho","Hombro","Tríceps"],"equipo":"Máquina","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"precaucion","nota":"Inclinación máxima de 15–30°: más ángulo aumenta la carga sobre el supraespinoso. Codos a ~45° del tronco y recorrido corto.","frames":2},
+  {"id":"Incline_Cable_Chest_Press","nombre":"Press de pecho inclinado en polea","en":"Incline Cable Chest Press","grupo":"Pecho","musculos":["Pecho","Hombro","Tríceps"],"equipo":"Polea","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"precaucion","nota":"Inclinación máxima de 15–30°: más ángulo aumenta la carga sobre el supraespinoso. Codos a ~45° del tronco y recorrido corto.","frames":2},
+  {"id":"Decline_Dumbbell_Bench_Press","nombre":"Press declinado con mancuernas","en":"Decline Dumbbell Bench Press","grupo":"Pecho","musculos":["Pecho","Hombro","Tríceps"],"equipo":"Mancuernas","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"precaucion","nota":"El declinado reduce la flexión de hombro y suele tolerarse mejor. Codos a ~45°, escápulas retraídas, para antes del dolor.","frames":2},
+  {"id":"Decline_Smith_Press","nombre":"Press declinado en Smith","en":"Decline Smith Press","grupo":"Pecho","musculos":["Pecho","Hombro","Tríceps"],"equipo":"Máquina","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"precaucion","nota":"El declinado reduce la flexión de hombro y suele tolerarse mejor. Codos a ~45°, escápulas retraídas, para antes del dolor.","frames":2},
+  {"id":"Smith_Machine_Decline_Press","nombre":"Press declinado en Smith (multipower)","en":"Smith Machine Decline Press","grupo":"Pecho","musculos":["Pecho","Hombro","Tríceps"],"equipo":"Máquina","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"precaucion","nota":"El declinado reduce la flexión de hombro y suele tolerarse mejor. Codos a ~45°, escápulas retraídas, para antes del dolor.","frames":2},
+  {"id":"Incline_Dumbbell_Press","nombre":"Press inclinado con mancuernas","en":"Incline Dumbbell Press","grupo":"Pecho","musculos":["Pecho","Hombro","Tríceps"],"equipo":"Mancuernas","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"precaucion","nota":"Inclinación máxima de 15–30°: más ángulo aumenta la carga sobre el supraespinoso. Codos a ~45° del tronco y recorrido corto.","frames":2},
+  {"id":"Hammer_Grip_Incline_DB_Bench_Press","nombre":"Press inclinado con mancuernas, agarre martillo","en":"Hammer Grip Incline DB Bench Press","grupo":"Pecho","musculos":["Pecho","Hombro","Tríceps"],"equipo":"Mancuernas","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"precaucion","nota":"Inclinación máxima de 15–30°: más ángulo aumenta la carga sobre el supraespinoso. Codos a ~45° del tronco y recorrido corto.","frames":2},
+  {"id":"Incline_Dumbbell_Bench_With_Palms_Facing_In","nombre":"Press inclinado con mancuernas, palmas enfrentadas","en":"Incline Dumbbell Bench With Palms Facing In","grupo":"Pecho","musculos":["Pecho","Hombro","Tríceps"],"equipo":"Mancuernas","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"precaucion","nota":"Inclinación máxima de 15–30°: más ángulo aumenta la carga sobre el supraespinoso. Codos a ~45° del tronco y recorrido corto.","frames":2},
+  {"id":"Stiff_Leg_Barbell_Good_Morning","nombre":"Buenos días con piernas rígidas con barra","en":"Stiff Leg Barbell Good Morning","grupo":"Espalda","musculos":["Lumbar","Glúteos","Isquiotibiales"],"equipo":"Barra","tipo":"Compuesto","nivel":"Principiante","descanso":180,"riesgo":"precaucion","nota":"Agarre doble prono con straps; evita el agarre mixto (la palma hacia arriba en el brazo izquierdo carga la inserción distal del bíceps). Tren inferior sin restricciones.","frames":2},
+  {"id":"Seated_Good_Mornings","nombre":"Buenos días sentado","en":"Seated Good Mornings","grupo":"Espalda","musculos":["Lumbar","Glúteos"],"equipo":"Barra","tipo":"Compuesto","nivel":"Intermedio","descanso":180,"riesgo":"precaucion","nota":"Agarre doble prono con straps; evita el agarre mixto (la palma hacia arriba en el brazo izquierdo carga la inserción distal del bíceps). Tren inferior sin restricciones.","frames":2},
+  {"id":"Barbell_Shrug","nombre":"Encogimientos con barra","en":"Barbell Shrug","grupo":"Espalda","musculos":["Trapecio"],"equipo":"Barra","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Sin rotar los hombros, carga moderada y agarre neutro con mancuernas; subida recta, pausa 1 s arriba.","frames":2},
+  {"id":"Dumbbell_Shrug","nombre":"Encogimientos con mancuernas","en":"Dumbbell Shrug","grupo":"Espalda","musculos":["Trapecio"],"equipo":"Mancuernas","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Sin rotar los hombros, carga moderada y agarre neutro con mancuernas; subida recta, pausa 1 s arriba.","frames":2},
+  {"id":"Middle_Back_Shrug","nombre":"Encogimientos de espalda media","en":"Middle Back Shrug","grupo":"Espalda","musculos":["Espalda media"],"equipo":"Mancuernas","tipo":"Aislamiento","nivel":"Intermedio","descanso":60,"riesgo":"precaucion","nota":"Sin rotar los hombros, carga moderada y agarre neutro con mancuernas; subida recta, pausa 1 s arriba.","frames":2},
+  {"id":"Leverage_Shrug","nombre":"Encogimientos en máquina","en":"Leverage Shrug","grupo":"Espalda","musculos":["Trapecio","Antebrazo"],"equipo":"Máquina","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Sin rotar los hombros, carga moderada y agarre neutro con mancuernas; subida recta, pausa 1 s arriba.","frames":2},
+  {"id":"Cable_Shrugs","nombre":"Encogimientos en polea","en":"Cable Shrugs","grupo":"Espalda","musculos":["Trapecio"],"equipo":"Polea","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Sin rotar los hombros, carga moderada y agarre neutro con mancuernas; subida recta, pausa 1 s arriba.","frames":2},
+  {"id":"Hyperextensions_Back_Extensions","nombre":"Hiperextensiones lumbares","en":"Hyperextensions (Back Extensions)","grupo":"Espalda","musculos":["Lumbar","Glúteos","Isquiotibiales"],"equipo":"Otro / máquina específica","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Brazos cruzados sobre el pecho; sube hasta alinear el cuerpo sin hiperextender la zona lumbar.","frames":2},
+  {"id":"Hyperextensions_With_No_Hyperextension_Bench","nombre":"Hiperextensiones sin banco","en":"Hyperextensions With No Hyperextension Bench","grupo":"Espalda","musculos":["Lumbar","Glúteos","Isquiotibiales"],"equipo":"Peso corporal","tipo":"Compuesto","nivel":"Intermedio","descanso":90,"riesgo":"precaucion","nota":"Brazos cruzados sobre el pecho; sube hasta alinear el cuerpo sin hiperextender la zona lumbar.","frames":2},
+  {"id":"Weighted_Ball_Hyperextension","nombre":"Hiperextensión con balón lastrado","en":"Weighted Ball Hyperextension","grupo":"Espalda","musculos":["Lumbar","Glúteos","Isquiotibiales","Espalda media"],"equipo":"Fitball","tipo":"Compuesto","nivel":"Intermedio","descanso":90,"riesgo":"precaucion","nota":"Brazos cruzados sobre el pecho; sube hasta alinear el cuerpo sin hiperextender la zona lumbar.","frames":2},
+  {"id":"One_Arm_Lat_Pulldown","nombre":"Jalón al pecho a una mano","en":"One Arm Lat Pulldown","grupo":"Espalda","musculos":["Dorsal","Bíceps","Espalda media"],"equipo":"Polea","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"precaucion","nota":"Agarre prono medio o neutro, tira hacia el pecho (nunca tras nuca) y no lleves el brazo a la elevación máxima si duele; evita el agarre supino con carga.","frames":2},
+  {"id":"Close-Grip_Front_Lat_Pulldown","nombre":"Jalón al pecho agarre cerrado","en":"Close-Grip Front Lat Pulldown","grupo":"Espalda","musculos":["Dorsal","Bíceps","Espalda media","Hombro"],"equipo":"Polea","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"precaucion","nota":"Agarre prono medio o neutro, tira hacia el pecho (nunca tras nuca) y no lleves el brazo a la elevación máxima si duele; evita el agarre supino con carga.","frames":2},
+  {"id":"Full_Range-Of-Motion_Lat_Pulldown","nombre":"Jalón al pecho, rango completo","en":"Full Range-Of-Motion Lat Pulldown","grupo":"Espalda","musculos":["Dorsal","Bíceps","Espalda media","Hombro"],"equipo":"Polea","tipo":"Compuesto","nivel":"Intermedio","descanso":90,"riesgo":"precaucion","nota":"Agarre prono medio o neutro, tira hacia el pecho (nunca tras nuca) y no lleves el brazo a la elevación máxima si duele; evita el agarre supino con carga.","frames":2},
+  {"id":"V-Bar_Pulldown","nombre":"Jalón con barra en V","en":"V-Bar Pulldown","grupo":"Espalda","musculos":["Dorsal","Bíceps","Espalda media","Hombro"],"equipo":"Polea","tipo":"Compuesto","nivel":"Intermedio","descanso":90,"riesgo":"precaucion","nota":"Agarre prono medio o neutro, tira hacia el pecho (nunca tras nuca) y no lleves el brazo a la elevación máxima si duele; evita el agarre supino con carga.","frames":2},
+  {"id":"London_Bridges","nombre":"London bridges (peso corporal)","en":"London Bridges","grupo":"Espalda","musculos":["Dorsal","Bíceps","Antebrazo","Espalda media"],"equipo":"Otro / máquina específica","tipo":"Compuesto","nivel":"Intermedio","descanso":90,"riesgo":"precaucion","nota":"Agarre neutro o prono; evita el agarre supino con carga y controla el recorrido.","frames":2},
+  {"id":"Deficit_Deadlift","nombre":"Peso muerto con déficit","en":"Deficit Deadlift","grupo":"Espalda","musculos":["Lumbar","Antebrazo","Glúteos","Isquiotibiales","Espalda media","Cuádriceps","Trapecio"],"equipo":"Barra","tipo":"Compuesto","nivel":"Intermedio","descanso":180,"riesgo":"precaucion","nota":"Agarre doble prono con straps; evita el agarre mixto (la palma hacia arriba en el brazo izquierdo carga la inserción distal del bíceps). Tren inferior sin restricciones.","frames":2},
+  {"id":"Rack_Pulls","nombre":"Rack pulls","en":"Rack Pulls","grupo":"Espalda","musculos":["Lumbar","Antebrazo","Glúteos","Isquiotibiales","Trapecio"],"equipo":"Barra","tipo":"Compuesto","nivel":"Intermedio","descanso":180,"riesgo":"precaucion","nota":"Agarre doble prono con straps; evita el agarre mixto (la palma hacia arriba en el brazo izquierdo carga la inserción distal del bíceps). Tren inferior sin restricciones.","frames":2},
+  {"id":"Bent_Over_Two-Arm_Long_Bar_Row","nombre":"Remo a dos manos con barra larga, inclinado","en":"Bent Over Two-Arm Long Bar Row","grupo":"Espalda","musculos":["Espalda media","Bíceps","Dorsal"],"equipo":"Barra","tipo":"Compuesto","nivel":"Intermedio","descanso":120,"riesgo":"precaucion","nota":"Agarre prono o neutro (evita supinar con carga: protege el bíceps distal). Para el codo a la altura del torso y junta escápulas sin proyectar el hombro hacia delante.","frames":2},
+  {"id":"Two-Arm_Kettlebell_Row","nombre":"Remo a dos manos con kettlebell","en":"Two-Arm Kettlebell Row","grupo":"Espalda","musculos":["Espalda media","Bíceps","Dorsal"],"equipo":"Kettlebell","tipo":"Compuesto","nivel":"Intermedio","descanso":90,"riesgo":"precaucion","nota":"Agarre prono o neutro (evita supinar con carga: protege el bíceps distal). Para el codo a la altura del torso y junta escápulas sin proyectar el hombro hacia delante.","frames":2},
+  {"id":"One-Arm_Long_Bar_Row","nombre":"Remo a una mano con barra larga","en":"One-Arm Long Bar Row","grupo":"Espalda","musculos":["Espalda media","Bíceps","Dorsal"],"equipo":"Barra","tipo":"Compuesto","nivel":"Principiante","descanso":120,"riesgo":"precaucion","nota":"Agarre prono o neutro (evita supinar con carga: protege el bíceps distal). Para el codo a la altura del torso y junta escápulas sin proyectar el hombro hacia delante.","frames":2},
+  {"id":"Bent_Over_One-Arm_Long_Bar_Row","nombre":"Remo a una mano con barra larga, inclinado","en":"Bent Over One-Arm Long Bar Row","grupo":"Espalda","musculos":["Espalda media","Bíceps","Dorsal","Lumbar","Trapecio"],"equipo":"Barra","tipo":"Compuesto","nivel":"Principiante","descanso":120,"riesgo":"precaucion","nota":"Agarre prono o neutro (evita supinar con carga: protege el bíceps distal). Para el codo a la altura del torso y junta escápulas sin proyectar el hombro hacia delante.","frames":2},
+  {"id":"One-Arm_Kettlebell_Row","nombre":"Remo a una mano con kettlebell","en":"One-Arm Kettlebell Row","grupo":"Espalda","musculos":["Espalda media","Bíceps","Dorsal"],"equipo":"Kettlebell","tipo":"Compuesto","nivel":"Intermedio","descanso":90,"riesgo":"precaucion","nota":"Agarre prono o neutro (evita supinar con carga: protege el bíceps distal). Para el codo a la altura del torso y junta escápulas sin proyectar el hombro hacia delante.","frames":2},
+  {"id":"One-Arm_Dumbbell_Row","nombre":"Remo a una mano con mancuerna","en":"One-Arm Dumbbell Row","grupo":"Espalda","musculos":["Espalda media","Bíceps","Dorsal","Hombro"],"equipo":"Mancuernas","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"precaucion","nota":"Agarre prono o neutro (evita supinar con carga: protege el bíceps distal). Para el codo a la altura del torso y junta escápulas sin proyectar el hombro hacia delante.","frames":2},
+  {"id":"Alternating_Kettlebell_Row","nombre":"Remo alterno con kettlebell","en":"Alternating Kettlebell Row","grupo":"Espalda","musculos":["Espalda media","Bíceps","Dorsal"],"equipo":"Kettlebell","tipo":"Aislamiento","nivel":"Intermedio","descanso":60,"riesgo":"precaucion","nota":"Agarre prono o neutro (evita supinar con carga: protege el bíceps distal). Para el codo a la altura del torso y junta escápulas sin proyectar el hombro hacia delante.","frames":2},
+  {"id":"Leverage_High_Row","nombre":"Remo alto en máquina","en":"Leverage High Row","grupo":"Espalda","musculos":["Espalda media","Dorsal"],"equipo":"Máquina","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"precaucion","nota":"Agarre prono o neutro (evita supinar con carga: protege el bíceps distal). Para el codo a la altura del torso y junta escápulas sin proyectar el hombro hacia delante.","frames":2},
+  {"id":"Dumbbell_Incline_Row","nombre":"Remo con mancuernas en banco inclinado","en":"Dumbbell Incline Row","grupo":"Espalda","musculos":["Espalda media","Bíceps","Antebrazo","Dorsal","Hombro"],"equipo":"Mancuernas","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"precaucion","nota":"Agarre prono o neutro (evita supinar con carga: protege el bíceps distal). Para el codo a la altura del torso y junta escápulas sin proyectar el hombro hacia delante.","frames":2},
+  {"id":"Sled_Row","nombre":"Remo con trineo","en":"Sled Row","grupo":"Espalda","musculos":["Espalda media","Bíceps","Dorsal"],"equipo":"Otro / máquina específica","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"precaucion","nota":"Agarre prono o neutro (evita supinar con carga: protege el bíceps distal). Para el codo a la altura del torso y junta escápulas sin proyectar el hombro hacia delante.","frames":2},
+  {"id":"Straight_Bar_Bench_Mid_Rows","nombre":"Remo en banco con barra recta","en":"Straight Bar Bench Mid Rows","grupo":"Espalda","musculos":["Espalda media","Bíceps","Dorsal"],"equipo":"Barra","tipo":"Compuesto","nivel":"Principiante","descanso":120,"riesgo":"precaucion","nota":"Agarre prono o neutro (evita supinar con carga: protege el bíceps distal). Para el codo a la altura del torso y junta escápulas sin proyectar el hombro hacia delante.","frames":2},
+  {"id":"Incline_Bench_Pull","nombre":"Remo en banco inclinado","en":"Incline Bench Pull","grupo":"Espalda","musculos":["Espalda media","Dorsal","Hombro"],"equipo":"Barra","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Agarre neutro o prono; evita el agarre supino con carga y controla el recorrido.","frames":2},
+  {"id":"T-Bar_Row_with_Handle","nombre":"Remo en barra T con asa","en":"T-Bar Row with Handle","grupo":"Espalda","musculos":["Espalda media","Bíceps","Dorsal"],"equipo":"Barra","tipo":"Compuesto","nivel":"Principiante","descanso":120,"riesgo":"precaucion","nota":"Agarre prono o neutro (evita supinar con carga: protege el bíceps distal). Para el codo a la altura del torso y junta escápulas sin proyectar el hombro hacia delante.","frames":2},
+  {"id":"Lying_T-Bar_Row","nombre":"Remo en barra T tumbado","en":"Lying T-Bar Row","grupo":"Espalda","musculos":["Espalda media","Bíceps","Dorsal"],"equipo":"Máquina","tipo":"Compuesto","nivel":"Intermedio","descanso":90,"riesgo":"precaucion","nota":"Agarre prono o neutro (evita supinar con carga: protege el bíceps distal). Para el codo a la altura del torso y junta escápulas sin proyectar el hombro hacia delante.","frames":2},
+  {"id":"Elevated_Cable_Rows","nombre":"Remo en polea elevada","en":"Elevated Cable Rows","grupo":"Espalda","musculos":["Dorsal","Espalda media","Trapecio"],"equipo":"Polea","tipo":"Compuesto","nivel":"Intermedio","descanso":90,"riesgo":"precaucion","nota":"Agarre prono o neutro (evita supinar con carga: protege el bíceps distal). Para el codo a la altura del torso y junta escápulas sin proyectar el hombro hacia delante.","frames":2},
+  {"id":"Suspended_Row","nombre":"Remo en suspensión","en":"Suspended Row","grupo":"Espalda","musculos":["Espalda media","Bíceps","Dorsal"],"equipo":"Otro / máquina específica","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"precaucion","nota":"Agarre prono o neutro (evita supinar con carga: protege el bíceps distal). Para el codo a la altura del torso y junta escápulas sin proyectar el hombro hacia delante.","frames":2},
+  {"id":"Bent_Over_Barbell_Row","nombre":"Remo inclinado con barra","en":"Bent Over Barbell Row","grupo":"Espalda","musculos":["Espalda media","Bíceps","Dorsal","Hombro"],"equipo":"Barra","tipo":"Compuesto","nivel":"Principiante","descanso":120,"riesgo":"precaucion","nota":"Agarre prono o neutro (evita supinar con carga: protege el bíceps distal). Para el codo a la altura del torso y junta escápulas sin proyectar el hombro hacia delante.","frames":2},
+  {"id":"Bent_Over_Two-Dumbbell_Row","nombre":"Remo inclinado con dos mancuernas","en":"Bent Over Two-Dumbbell Row","grupo":"Espalda","musculos":["Espalda media","Bíceps","Dorsal","Hombro"],"equipo":"Mancuernas","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"precaucion","nota":"Agarre prono o neutro (evita supinar con carga: protege el bíceps distal). Para el codo a la altura del torso y junta escápulas sin proyectar el hombro hacia delante.","frames":2},
+  {"id":"Bent_Over_Two-Dumbbell_Row_With_Palms_In","nombre":"Remo inclinado con dos mancuernas, palmas enfrentadas","en":"Bent Over Two-Dumbbell Row With Palms In","grupo":"Espalda","musculos":["Espalda media","Bíceps","Dorsal"],"equipo":"Mancuernas","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"precaucion","nota":"Agarre prono o neutro (evita supinar con carga: protege el bíceps distal). Para el codo a la altura del torso y junta escápulas sin proyectar el hombro hacia delante.","frames":2},
+  {"id":"Smith_Machine_Bent_Over_Row","nombre":"Remo inclinado en Smith","en":"Smith Machine Bent Over Row","grupo":"Espalda","musculos":["Espalda media","Bíceps","Dorsal","Hombro"],"equipo":"Máquina","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"precaucion","nota":"Agarre prono o neutro (evita supinar con carga: protege el bíceps distal). Para el codo a la altura del torso y junta escápulas sin proyectar el hombro hacia delante.","frames":2},
+  {"id":"Inverted_Row","nombre":"Remo invertido","en":"Inverted Row","grupo":"Espalda","musculos":["Espalda media","Dorsal"],"equipo":"Otro / máquina específica","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"precaucion","nota":"Agarre prono o neutro (evita supinar con carga: protege el bíceps distal). Para el codo a la altura del torso y junta escápulas sin proyectar el hombro hacia delante.","frames":2},
+  {"id":"Inverted_Row_with_Straps","nombre":"Remo invertido con correas","en":"Inverted Row with Straps","grupo":"Espalda","musculos":["Espalda media","Bíceps","Dorsal"],"equipo":"Otro / máquina específica","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"precaucion","nota":"Agarre prono o neutro (evita supinar con carga: protege el bíceps distal). Para el codo a la altura del torso y junta escápulas sin proyectar el hombro hacia delante.","frames":2},
+  {"id":"Bodyweight_Mid_Row","nombre":"Remo medio con peso corporal","en":"Bodyweight Mid Row","grupo":"Espalda","musculos":["Espalda media","Bíceps","Dorsal"],"equipo":"Otro / máquina específica","tipo":"Compuesto","nivel":"Intermedio","descanso":90,"riesgo":"precaucion","nota":"Agarre prono o neutro (evita supinar con carga: protege el bíceps distal). Para el codo a la altura del torso y junta escápulas sin proyectar el hombro hacia delante.","frames":2},
+  {"id":"Seated_Cable_Rows","nombre":"Remo sentado en polea","en":"Seated Cable Rows","grupo":"Espalda","musculos":["Espalda media","Bíceps","Dorsal","Hombro"],"equipo":"Polea","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"precaucion","nota":"Agarre prono o neutro (evita supinar con carga: protege el bíceps distal). Para el codo a la altura del torso y junta escápulas sin proyectar el hombro hacia delante.","frames":2},
+  {"id":"Seated_One-arm_Cable_Pulley_Rows","nombre":"Remo sentado en polea a una mano","en":"Seated One-arm Cable Pulley Rows","grupo":"Espalda","musculos":["Espalda media","Bíceps","Dorsal","Trapecio"],"equipo":"Polea","tipo":"Compuesto","nivel":"Intermedio","descanso":90,"riesgo":"precaucion","nota":"Agarre prono o neutro (evita supinar con carga: protege el bíceps distal). Para el codo a la altura del torso y junta escápulas sin proyectar el hombro hacia delante.","frames":2},
+  {"id":"Shotgun_Row","nombre":"Remo shotgun (a una mano en polea)","en":"Shotgun Row","grupo":"Espalda","musculos":["Dorsal","Bíceps","Espalda media"],"equipo":"Polea","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"precaucion","nota":"Agarre prono o neutro (evita supinar con carga: protege el bíceps distal). Para el codo a la altura del torso y junta escápulas sin proyectar el hombro hacia delante.","frames":2},
+  {"id":"Lying_Cambered_Barbell_Row","nombre":"Remo tumbado con barra curvada","en":"Lying Cambered Barbell Row","grupo":"Espalda","musculos":["Espalda media","Bíceps","Dorsal","Trapecio"],"equipo":"Barra","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Agarre prono o neutro (evita supinar con carga: protege el bíceps distal). Para el codo a la altura del torso y junta escápulas sin proyectar el hombro hacia delante.","frames":2},
+  {"id":"Leverage_Iso_Row","nombre":"Remo unilateral en máquina (iso row)","en":"Leverage Iso Row","grupo":"Espalda","musculos":["Dorsal","Bíceps","Espalda media"],"equipo":"Máquina","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"precaucion","nota":"Agarre prono o neutro (evita supinar con carga: protege el bíceps distal). Para el codo a la altura del torso y junta escápulas sin proyectar el hombro hacia delante.","frames":2},
+  {"id":"Straight_Raises_on_Incline_Bench","nombre":"Elevaciones rectas en banco inclinado","en":"Straight Raises on Incline Bench","grupo":"Hombro","musculos":["Hombro","Trapecio"],"equipo":"Barra","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Hasta la horizontal como máximo, agarre neutro y carga ligera; para si notas pinzamiento o dolor anterior.","frames":2},
+  {"id":"Alternating_Deltoid_Raise","nombre":"Elevación alterna de deltoides","en":"Alternating Deltoid Raise","grupo":"Hombro","musculos":["Hombro"],"equipo":"Mancuernas","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Hasta la horizontal como máximo, agarre neutro y carga ligera; para si notas pinzamiento o dolor anterior.","frames":2},
+  {"id":"Standing_Low-Pulley_Deltoid_Raise","nombre":"Elevación de deltoides en polea baja, de pie","en":"Standing Low-Pulley Deltoid Raise","grupo":"Hombro","musculos":["Hombro","Antebrazo"],"equipo":"Polea","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Hasta la horizontal como máximo, agarre neutro y carga ligera; para si notas pinzamiento o dolor anterior.","frames":2},
+  {"id":"Dumbbell_Raise","nombre":"Elevación de hombro con mancuernas","en":"Dumbbell Raise","grupo":"Hombro","musculos":["Hombro","Bíceps"],"equipo":"Mancuernas","tipo":"Compuesto","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Hasta la horizontal como máximo, agarre neutro y carga ligera; para si notas pinzamiento o dolor anterior.","frames":2},
+  {"id":"Single_Dumbbell_Raise","nombre":"Elevación de hombro con una mancuerna","en":"Single Dumbbell Raise","grupo":"Hombro","musculos":["Hombro","Antebrazo","Trapecio"],"equipo":"Mancuernas","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Hasta la horizontal como máximo, agarre neutro y carga ligera; para si notas pinzamiento o dolor anterior.","frames":2},
+  {"id":"Barbell_Incline_Shoulder_Raise","nombre":"Elevación de hombro inclinada con barra","en":"Barbell Incline Shoulder Raise","grupo":"Hombro","musculos":["Hombro","Pecho"],"equipo":"Barra","tipo":"Compuesto","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Hasta la horizontal como máximo, agarre neutro y carga ligera; para si notas pinzamiento o dolor anterior.","frames":2},
+  {"id":"Dumbbell_Incline_Shoulder_Raise","nombre":"Elevación de hombro inclinada con mancuernas","en":"Dumbbell Incline Shoulder Raise","grupo":"Hombro","musculos":["Hombro","Tríceps"],"equipo":"Mancuernas","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Hasta la horizontal como máximo, agarre neutro y carga ligera; para si notas pinzamiento o dolor anterior.","frames":2},
+  {"id":"Smith_Incline_Shoulder_Raise","nombre":"Elevación de hombro inclinada en Smith","en":"Smith Incline Shoulder Raise","grupo":"Hombro","musculos":["Hombro","Pecho"],"equipo":"Barra","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Hasta la horizontal como máximo, agarre neutro y carga ligera; para si notas pinzamiento o dolor anterior.","frames":2},
+  {"id":"Front_Plate_Raise","nombre":"Elevación frontal con disco","en":"Front Plate Raise","grupo":"Hombro","musculos":["Hombro"],"equipo":"Otro / máquina específica","tipo":"Aislamiento","nivel":"Intermedio","descanso":60,"riesgo":"precaucion","nota":"Hasta la horizontal como máximo, agarre neutro y carga ligera; para si notas pinzamiento o dolor anterior.","frames":2},
+  {"id":"Front_Two-Dumbbell_Raise","nombre":"Elevación frontal con dos mancuernas","en":"Front Two-Dumbbell Raise","grupo":"Hombro","musculos":["Hombro"],"equipo":"Mancuernas","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Hasta la horizontal como máximo, agarre neutro y carga ligera; para si notas pinzamiento o dolor anterior.","frames":2},
+  {"id":"Front_Dumbbell_Raise","nombre":"Elevación frontal con mancuerna","en":"Front Dumbbell Raise","grupo":"Hombro","musculos":["Hombro"],"equipo":"Mancuernas","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Hasta la horizontal como máximo, agarre neutro y carga ligera; para si notas pinzamiento o dolor anterior.","frames":2},
+  {"id":"Front_Cable_Raise","nombre":"Elevación frontal en polea","en":"Front Cable Raise","grupo":"Hombro","musculos":["Hombro"],"equipo":"Polea","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Hasta la horizontal como máximo, agarre neutro y carga ligera; para si notas pinzamiento o dolor anterior.","frames":2},
+  {"id":"Front_Incline_Dumbbell_Raise","nombre":"Elevación frontal inclinada con mancuernas","en":"Front Incline Dumbbell Raise","grupo":"Hombro","musculos":["Hombro"],"equipo":"Mancuernas","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Hasta la horizontal como máximo, agarre neutro y carga ligera; para si notas pinzamiento o dolor anterior.","frames":2},
+  {"id":"Side_Lateral_Raise","nombre":"Elevación lateral","en":"Side Lateral Raise","grupo":"Hombro","musculos":["Hombro"],"equipo":"Mancuernas","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Sube solo hasta la horizontal (nunca por encima de 90°), pulgares neutros o ligeramente arriba, carga ligera y 12–20 repeticiones. Para al notar pinzamiento.","frames":2},
+  {"id":"Side_Laterals_to_Front_Raise","nombre":"Elevación lateral a frontal","en":"Side Laterals to Front Raise","grupo":"Hombro","musculos":["Hombro","Trapecio"],"equipo":"Mancuernas","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Sube solo hasta la horizontal (nunca por encima de 90°), pulgares neutros o ligeramente arriba, carga ligera y 12–20 repeticiones. Para al notar pinzamiento.","frames":2},
+  {"id":"One-Arm_Side_Laterals","nombre":"Elevación lateral a una mano","en":"One-Arm Side Laterals","grupo":"Hombro","musculos":["Hombro"],"equipo":"Mancuernas","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Sube solo hasta la horizontal (nunca por encima de 90°), pulgares neutros o ligeramente arriba, carga ligera y 12–20 repeticiones. Para al notar pinzamiento.","frames":2},
+  {"id":"Lying_One-Arm_Lateral_Raise","nombre":"Elevación lateral a una mano, tumbado","en":"Lying One-Arm Lateral Raise","grupo":"Hombro","musculos":["Hombro"],"equipo":"Mancuernas","tipo":"Aislamiento","nivel":"Intermedio","descanso":60,"riesgo":"precaucion","nota":"Sube solo hasta la horizontal (nunca por encima de 90°), pulgares neutros o ligeramente arriba, carga ligera y 12–20 repeticiones. Para al notar pinzamiento.","frames":2},
+  {"id":"One-Arm_Incline_Lateral_Raise","nombre":"Elevación lateral inclinada a una mano","en":"One-Arm Incline Lateral Raise","grupo":"Hombro","musculos":["Hombro"],"equipo":"Mancuernas","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Sube solo hasta la horizontal (nunca por encima de 90°), pulgares neutros o ligeramente arriba, carga ligera y 12–20 repeticiones. Para al notar pinzamiento.","frames":2},
+  {"id":"Bent_Over_Low-Pulley_Side_Lateral","nombre":"Elevación lateral inclinada en polea baja","en":"Bent Over Low-Pulley Side Lateral","grupo":"Hombro","musculos":["Hombro","Lumbar","Espalda media","Trapecio"],"equipo":"Polea","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Sube solo hasta la horizontal (nunca por encima de 90°), pulgares neutros o ligeramente arriba, carga ligera y 12–20 repeticiones. Para al notar pinzamiento.","frames":2},
+  {"id":"Seated_Side_Lateral_Raise","nombre":"Elevación lateral sentado","en":"Seated Side Lateral Raise","grupo":"Hombro","musculos":["Hombro"],"equipo":"Mancuernas","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Sube solo hasta la horizontal (nunca por encima de 90°), pulgares neutros o ligeramente arriba, carga ligera y 12–20 repeticiones. Para al notar pinzamiento.","frames":2},
+  {"id":"Cable_Seated_Lateral_Raise","nombre":"Elevación lateral sentado en polea","en":"Cable Seated Lateral Raise","grupo":"Hombro","musculos":["Hombro","Espalda media","Trapecio"],"equipo":"Polea","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Sube solo hasta la horizontal (nunca por encima de 90°), pulgares neutros o ligeramente arriba, carga ligera y 12–20 repeticiones. Para al notar pinzamiento.","frames":2},
+  {"id":"Dumbbell_Lying_One-Arm_Rear_Lateral_Raise","nombre":"Elevación posterior a una mano, tumbado","en":"Dumbbell Lying One-Arm Rear Lateral Raise","grupo":"Hombro","musculos":["Hombro","Espalda media"],"equipo":"Mancuernas","tipo":"Aislamiento","nivel":"Intermedio","descanso":60,"riesgo":"precaucion","nota":"Buen ejercicio para el manguito: carga ligera, codo ligeramente flexionado, sin balanceo.","frames":2},
+  {"id":"Bent_Over_Dumbbell_Rear_Delt_Raise_With_Head_On_Bench","nombre":"Elevación posterior con mancuernas, cabeza apoyada en banco","en":"Bent Over Dumbbell Rear Delt Raise With Head On Bench","grupo":"Hombro","musculos":["Hombro"],"equipo":"Mancuernas","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Buen ejercicio para el manguito: carga ligera, codo ligeramente flexionado, sin balanceo.","frames":2},
+  {"id":"Dumbbell_Lying_Rear_Lateral_Raise","nombre":"Elevación posterior con mancuernas, tumbado","en":"Dumbbell Lying Rear Lateral Raise","grupo":"Hombro","musculos":["Hombro"],"equipo":"Mancuernas","tipo":"Aislamiento","nivel":"Intermedio","descanso":60,"riesgo":"precaucion","nota":"Buen ejercicio para el manguito: carga ligera, codo ligeramente flexionado, sin balanceo.","frames":2},
+  {"id":"Seated_Bent-Over_Rear_Delt_Raise","nombre":"Elevación posterior inclinada, sentado","en":"Seated Bent-Over Rear Delt Raise","grupo":"Hombro","musculos":["Hombro"],"equipo":"Mancuernas","tipo":"Aislamiento","nivel":"Intermedio","descanso":60,"riesgo":"precaucion","nota":"Buen ejercicio para el manguito: carga ligera, codo ligeramente flexionado, sin balanceo.","frames":2},
+  {"id":"Lying_Rear_Delt_Raise","nombre":"Elevación posterior tumbado","en":"Lying Rear Delt Raise","grupo":"Hombro","musculos":["Hombro"],"equipo":"Mancuernas","tipo":"Aislamiento","nivel":"Intermedio","descanso":60,"riesgo":"precaucion","nota":"Buen ejercicio para el manguito: carga ligera, codo ligeramente flexionado, sin balanceo.","frames":2},
+  {"id":"Face_Pull","nombre":"Face pull","en":"Face Pull","grupo":"Hombro","musculos":["Hombro","Espalda media"],"equipo":"Polea","tipo":"Compuesto","nivel":"Intermedio","descanso":45,"riesgo":"precaucion","nota":"Polea a la altura de la cara, tira hacia las orejas rotando externamente; carga ligera, sin encoger el trapecio.","frames":2},
+  {"id":"Barbell_Rear_Delt_Row","nombre":"Remo de deltoides posterior con barra","en":"Barbell Rear Delt Row","grupo":"Hombro","musculos":["Hombro","Bíceps","Dorsal","Espalda media"],"equipo":"Barra","tipo":"Compuesto","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Buen ejercicio para el manguito: carga ligera, codo ligeramente flexionado, sin balanceo.","frames":2},
+  {"id":"Cable_Rope_Rear-Delt_Rows","nombre":"Remo de deltoides posterior en polea con cuerda","en":"Cable Rope Rear-Delt Rows","grupo":"Hombro","musculos":["Hombro","Bíceps","Espalda media"],"equipo":"Polea","tipo":"Compuesto","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Buen ejercicio para el manguito: carga ligera, codo ligeramente flexionado, sin balanceo.","frames":2},
+  {"id":"External_Rotation_with_Band","nombre":"Rotación externa con banda","en":"External Rotation with Band","grupo":"Hombro","musculos":["Hombro"],"equipo":"Banda elástica","tipo":"Compuesto","nivel":"Principiante","descanso":45,"riesgo":"precaucion","nota":"Ejercicio de control del manguito: 1–3 kg o banda suave, codo pegado al cuerpo, 15–20 repeticiones lentas. Si duele, para.","frames":2},
+  {"id":"External_Rotation","nombre":"Rotación externa con mancuerna","en":"External Rotation","grupo":"Hombro","musculos":["Hombro"],"equipo":"Mancuernas","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"precaucion","nota":"Ejercicio de control del manguito: 1–3 kg o banda suave, codo pegado al cuerpo, 15–20 repeticiones lentas. Si duele, para.","frames":2},
+  {"id":"External_Rotation_with_Cable","nombre":"Rotación externa en polea","en":"External Rotation with Cable","grupo":"Hombro","musculos":["Hombro"],"equipo":"Polea","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"precaucion","nota":"Ejercicio de control del manguito: 1–3 kg o banda suave, codo pegado al cuerpo, 15–20 repeticiones lentas. Si duele, para.","frames":2},
+  {"id":"Internal_Rotation_with_Band","nombre":"Rotación interna con banda","en":"Internal Rotation with Band","grupo":"Hombro","musculos":["Hombro"],"equipo":"Banda elástica","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"precaucion","nota":"Ejercicio de control del manguito: 1–3 kg o banda suave, codo pegado al cuerpo, 15–20 repeticiones lentas. Si duele, para.","frames":2},
+  {"id":"Cable_Internal_Rotation","nombre":"Rotación interna en polea","en":"Cable Internal Rotation","grupo":"Hombro","musculos":["Hombro"],"equipo":"Polea","tipo":"Compuesto","nivel":"Principiante","descanso":45,"riesgo":"precaucion","nota":"Ejercicio de control del manguito: 1–3 kg o banda suave, codo pegado al cuerpo, 15–20 repeticiones lentas. Si duele, para.","frames":2},
+  {"id":"Dumbbell_Scaption","nombre":"Scaption con mancuernas","en":"Dumbbell Scaption","grupo":"Hombro","musculos":["Hombro","Trapecio"],"equipo":"Mancuernas","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"precaucion","nota":"Plano de la escápula (30° delante del cuerpo), pulgares arriba, solo hasta la horizontal y con carga muy ligera.","frames":2},
+  {"id":"Band_Pull_Apart","nombre":"Separación de banda (band pull-apart)","en":"Band Pull Apart","grupo":"Hombro","musculos":["Hombro","Espalda media","Trapecio"],"equipo":"Banda elástica","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"precaucion","nota":"Banda ligera, brazos a la altura del pecho; junta las escápulas sin elevar los hombros.","frames":2},
+  {"id":"Standing_Dumbbell_Reverse_Curl","nombre":"Curl inverso con mancuernas, de pie","en":"Standing Dumbbell Reverse Curl","grupo":"Bíceps","musculos":["Bíceps","Antebrazo"],"equipo":"Mancuernas","tipo":"Aislamiento","nivel":"Intermedio","descanso":60,"riesgo":"precaucion","nota":"Agarre neutro o pronado: menos carga sobre la inserción distal del bíceps. Carga moderada, sin balanceo; para ante cualquier dolor en el pliegue del codo.","frames":2},
+  {"id":"Hammer_Curls","nombre":"Curl martillo","en":"Hammer Curls","grupo":"Bíceps","musculos":["Bíceps"],"equipo":"Mancuernas","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Agarre neutro o pronado: menos carga sobre la inserción distal del bíceps. Carga moderada, sin balanceo; para ante cualquier dolor en el pliegue del codo.","frames":2},
+  {"id":"Alternate_Hammer_Curl","nombre":"Curl martillo alterno","en":"Alternate Hammer Curl","grupo":"Bíceps","musculos":["Bíceps","Antebrazo"],"equipo":"Mancuernas","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Agarre neutro o pronado: menos carga sobre la inserción distal del bíceps. Carga moderada, sin balanceo; para ante cualquier dolor en el pliegue del codo.","frames":2},
+  {"id":"Cross_Body_Hammer_Curl","nombre":"Curl martillo cruzado","en":"Cross Body Hammer Curl","grupo":"Bíceps","musculos":["Bíceps","Antebrazo"],"equipo":"Mancuernas","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Agarre neutro o pronado: menos carga sobre la inserción distal del bíceps. Carga moderada, sin balanceo; para ante cualquier dolor en el pliegue del codo.","frames":2},
+  {"id":"Cable_Hammer_Curls_-_Rope_Attachment","nombre":"Curl martillo en polea con cuerda","en":"Cable Hammer Curls - Rope Attachment","grupo":"Bíceps","musculos":["Bíceps"],"equipo":"Polea","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Agarre neutro o pronado: menos carga sobre la inserción distal del bíceps. Carga moderada, sin balanceo; para ante cualquier dolor en el pliegue del codo.","frames":2},
+  {"id":"Body-Up","nombre":"Body-up (press de tríceps con peso corporal)","en":"Body-Up","grupo":"Tríceps","musculos":["Tríceps","Abdominales","Antebrazo"],"equipo":"Peso corporal","tipo":"Aislamiento","nivel":"Intermedio","descanso":60,"riesgo":"precaucion","nota":"Codos fijos, sin pasar el brazo por encima de la cabeza; para si duele el codo izquierdo en la extensión.","frames":2},
+  {"id":"Cable_One_Arm_Tricep_Extension","nombre":"Extensión de tríceps a una mano en polea","en":"Cable One Arm Tricep Extension","grupo":"Tríceps","musculos":["Tríceps"],"equipo":"Polea","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Codos fijos, sin pasar el brazo por encima de la cabeza; para si duele el codo izquierdo en la extensión.","frames":2},
+  {"id":"One_Arm_Pronated_Dumbbell_Triceps_Extension","nombre":"Extensión de tríceps con mancuerna a una mano, agarre prono","en":"One Arm Pronated Dumbbell Triceps Extension","grupo":"Tríceps","musculos":["Tríceps"],"equipo":"Mancuernas","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Codos fijos, sin pasar el brazo por encima de la cabeza; para si duele el codo izquierdo en la extensión.","frames":2},
+  {"id":"Dumbbell_Tricep_Extension_-Pronated_Grip","nombre":"Extensión de tríceps con mancuerna, agarre prono","en":"Dumbbell Tricep Extension -Pronated Grip","grupo":"Tríceps","musculos":["Tríceps"],"equipo":"Mancuernas","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Codos fijos, sin pasar el brazo por encima de la cabeza; para si duele el codo izquierdo en la extensión.","frames":2},
+  {"id":"Machine_Triceps_Extension","nombre":"Extensión de tríceps en máquina","en":"Machine Triceps Extension","grupo":"Tríceps","musculos":["Tríceps"],"equipo":"Máquina","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Codos fijos, sin pasar el brazo por encima de la cabeza; para si duele el codo izquierdo en la extensión.","frames":2},
+  {"id":"Triceps_Pushdown","nombre":"Extensión de tríceps en polea (pushdown)","en":"Triceps Pushdown","grupo":"Tríceps","musculos":["Tríceps"],"equipo":"Polea","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Codos pegados al cuerpo, agarre prono o cuerda; no bloquees el codo de golpe y evita adelantar el hombro.","frames":2},
+  {"id":"Low_Cable_Triceps_Extension","nombre":"Extensión de tríceps en polea baja","en":"Low Cable Triceps Extension","grupo":"Tríceps","musculos":["Tríceps"],"equipo":"Polea","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Codos fijos, sin pasar el brazo por encima de la cabeza; para si duele el codo izquierdo en la extensión.","frames":2},
+  {"id":"Triceps_Pushdown_-_V-Bar_Attachment","nombre":"Extensión de tríceps en polea con barra en V","en":"Triceps Pushdown - V-Bar Attachment","grupo":"Tríceps","musculos":["Tríceps"],"equipo":"Polea","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Codos pegados al cuerpo, agarre prono o cuerda; no bloquees el codo de golpe y evita adelantar el hombro.","frames":2},
+  {"id":"Triceps_Pushdown_-_Rope_Attachment","nombre":"Extensión de tríceps en polea con cuerda","en":"Triceps Pushdown - Rope Attachment","grupo":"Tríceps","musculos":["Tríceps"],"equipo":"Polea","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Codos pegados al cuerpo, agarre prono o cuerda; no bloquees el codo de golpe y evita adelantar el hombro.","frames":2},
+  {"id":"Kneeling_Cable_Triceps_Extension","nombre":"Extensión de tríceps en polea, de rodillas","en":"Kneeling Cable Triceps Extension","grupo":"Tríceps","musculos":["Tríceps"],"equipo":"Polea","tipo":"Aislamiento","nivel":"Intermedio","descanso":60,"riesgo":"precaucion","nota":"Codos fijos, sin pasar el brazo por encima de la cabeza; para si duele el codo izquierdo en la extensión.","frames":2},
+  {"id":"Standing_Bent-Over_Two-Arm_Dumbbell_Triceps_Extension","nombre":"Extensión de tríceps inclinado a dos manos con mancuernas, de pie","en":"Standing Bent-Over Two-Arm Dumbbell Triceps Extension","grupo":"Tríceps","musculos":["Tríceps"],"equipo":"Mancuernas","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Codos fijos, sin pasar el brazo por encima de la cabeza; para si duele el codo izquierdo en la extensión.","frames":2},
+  {"id":"Seated_Bent-Over_Two-Arm_Dumbbell_Triceps_Extension","nombre":"Extensión de tríceps inclinado a dos manos con mancuernas, sentado","en":"Seated Bent-Over Two-Arm Dumbbell Triceps Extension","grupo":"Tríceps","musculos":["Tríceps"],"equipo":"Mancuernas","tipo":"Aislamiento","nivel":"Intermedio","descanso":60,"riesgo":"precaucion","nota":"Codos fijos, sin pasar el brazo por encima de la cabeza; para si duele el codo izquierdo en la extensión.","frames":2},
+  {"id":"Standing_Bent-Over_One-Arm_Dumbbell_Triceps_Extension","nombre":"Extensión de tríceps inclinado a una mano con mancuerna, de pie","en":"Standing Bent-Over One-Arm Dumbbell Triceps Extension","grupo":"Tríceps","musculos":["Tríceps","Hombro"],"equipo":"Mancuernas","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Codos fijos, sin pasar el brazo por encima de la cabeza; para si duele el codo izquierdo en la extensión.","frames":2},
+  {"id":"Seated_Bent-Over_One-Arm_Dumbbell_Triceps_Extension","nombre":"Extensión de tríceps inclinado a una mano con mancuerna, sentado","en":"Seated Bent-Over One-Arm Dumbbell Triceps Extension","grupo":"Tríceps","musculos":["Tríceps"],"equipo":"Mancuernas","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Codos fijos, sin pasar el brazo por encima de la cabeza; para si duele el codo izquierdo en la extensión.","frames":2},
+  {"id":"Lying_Dumbbell_Tricep_Extension","nombre":"Extensión de tríceps tumbado con mancuerna","en":"Lying Dumbbell Tricep Extension","grupo":"Tríceps","musculos":["Tríceps","Pecho","Hombro"],"equipo":"Mancuernas","tipo":"Aislamiento","nivel":"Intermedio","descanso":60,"riesgo":"precaucion","nota":"Codos fijos, sin pasar el brazo por encima de la cabeza; para si duele el codo izquierdo en la extensión.","frames":2},
+  {"id":"Push-Ups_-_Close_Triceps_Position","nombre":"Flexiones con manos juntas (tríceps)","en":"Push-Ups - Close Triceps Position","grupo":"Tríceps","musculos":["Tríceps","Pecho","Hombro"],"equipo":"Peso corporal","tipo":"Compuesto","nivel":"Intermedio","descanso":90,"riesgo":"precaucion","nota":"Manos a la anchura de los hombros y codos a 45°; si duele, usa apoyo elevado (banco) en lugar de suelo.","frames":2},
+  {"id":"Close-Grip_Push-Up_off_of_a_Dumbbell","nombre":"Flexión agarre cerrado sobre mancuerna","en":"Close-Grip Push-Up off of a Dumbbell","grupo":"Tríceps","musculos":["Tríceps","Abdominales","Pecho","Hombro"],"equipo":"Peso corporal","tipo":"Compuesto","nivel":"Intermedio","descanso":90,"riesgo":"precaucion","nota":"Manos a la anchura de los hombros y codos a 45°; si duele, usa apoyo elevado (banco) en lugar de suelo.","frames":2},
+  {"id":"Incline_Push-Up_Close-Grip","nombre":"Flexión inclinada agarre cerrado","en":"Incline Push-Up Close-Grip","grupo":"Tríceps","musculos":["Tríceps","Pecho","Hombro"],"equipo":"Peso corporal","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"precaucion","nota":"Manos a la anchura de los hombros y codos a 45°; si duele, usa apoyo elevado (banco) en lugar de suelo.","frames":2},
+  {"id":"Tricep_Dumbbell_Kickback","nombre":"Patada de tríceps con mancuerna","en":"Tricep Dumbbell Kickback","grupo":"Tríceps","musculos":["Tríceps"],"equipo":"Mancuernas","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Sin balanceo, carga ligera y pausa al extender; el hombro permanece quieto.","frames":2},
+  {"id":"Close-Grip_EZ-Bar_Press","nombre":"Press agarre cerrado con barra Z","en":"Close-Grip EZ-Bar Press","grupo":"Tríceps","musculos":["Tríceps","Pecho","Hombro"],"equipo":"Barra Z","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"precaucion","nota":"Agarre a la anchura de hombros (no más cerrado), codos a 45°, recorrido corto y sin rebotar.","frames":2},
+  {"id":"Close-Grip_Dumbbell_Press","nombre":"Press agarre cerrado con mancuernas","en":"Close-Grip Dumbbell Press","grupo":"Tríceps","musculos":["Tríceps","Pecho","Hombro"],"equipo":"Mancuernas","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"precaucion","nota":"Agarre a la anchura de hombros (no más cerrado), codos a 45°, recorrido corto y sin rebotar.","frames":2},
+  {"id":"Close-Grip_Barbell_Bench_Press","nombre":"Press banca agarre cerrado con barra","en":"Close-Grip Barbell Bench Press","grupo":"Tríceps","musculos":["Tríceps","Pecho","Hombro"],"equipo":"Barra","tipo":"Compuesto","nivel":"Principiante","descanso":120,"riesgo":"precaucion","nota":"Agarre a la anchura de hombros (no más cerrado), codos a 45°, recorrido corto y sin rebotar.","frames":2},
+  {"id":"Body_Tricep_Press","nombre":"Press de tríceps con peso corporal","en":"Body Tricep Press","grupo":"Tríceps","musculos":["Tríceps"],"equipo":"Peso corporal","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"precaucion","nota":"Codos fijos, sin pasar el brazo por encima de la cabeza; para si duele el codo izquierdo en la extensión.","frames":2},
+  {"id":"Finger_Curls","nombre":"Curl de dedos","en":"Finger Curls","grupo":"Antebrazo","musculos":["Antebrazo"],"equipo":"Barra","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"precaucion","nota":"Carga ligera, 15–20 repeticiones, rango completo y sin dolor en el codo.","frames":2},
+  {"id":"Palms-Up_Barbell_Wrist_Curl_Over_A_Bench","nombre":"Curl de muñeca con barra palmas arriba, sobre banco","en":"Palms-Up Barbell Wrist Curl Over A Bench","grupo":"Antebrazo","musculos":["Antebrazo"],"equipo":"Barra","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"precaucion","nota":"Palmas arriba con carga ligera (la supinación mantenida carga el bíceps distal): empieza con 1–2 kg o barra vacía, 15–20 repeticiones.","frames":2},
+  {"id":"Palms-Down_Dumbbell_Wrist_Curl_Over_A_Bench","nombre":"Curl de muñeca con mancuerna palmas abajo, sobre banco","en":"Palms-Down Dumbbell Wrist Curl Over A Bench","grupo":"Antebrazo","musculos":["Antebrazo"],"equipo":"Mancuernas","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"precaucion","nota":"Carga ligera, 15–20 repeticiones, rango completo y sin dolor en el codo.","frames":2},
+  {"id":"Palms-Up_Dumbbell_Wrist_Curl_Over_A_Bench","nombre":"Curl de muñeca con mancuerna palmas arriba, sobre banco","en":"Palms-Up Dumbbell Wrist Curl Over A Bench","grupo":"Antebrazo","musculos":["Antebrazo"],"equipo":"Mancuernas","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"precaucion","nota":"Palmas arriba con carga ligera (la supinación mantenida carga el bíceps distal): empieza con 1–2 kg o barra vacía, 15–20 repeticiones.","frames":2},
+  {"id":"Cable_Wrist_Curl","nombre":"Curl de muñeca en polea","en":"Cable Wrist Curl","grupo":"Antebrazo","musculos":["Antebrazo"],"equipo":"Polea","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"precaucion","nota":"Carga ligera, 15–20 repeticiones, rango completo y sin dolor en el codo.","frames":2},
+  {"id":"Palms-Down_Wrist_Curl_Over_A_Bench","nombre":"Curl de muñeca palmas abajo, sobre banco","en":"Palms-Down Wrist Curl Over A Bench","grupo":"Antebrazo","musculos":["Antebrazo"],"equipo":"Barra","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"precaucion","nota":"Carga ligera, 15–20 repeticiones, rango completo y sin dolor en el codo.","frames":2},
+  {"id":"Seated_One-Arm_Dumbbell_Palms-Down_Wrist_Curl","nombre":"Curl de muñeca sentado a una mano, palmas abajo","en":"Seated One-Arm Dumbbell Palms-Down Wrist Curl","grupo":"Antebrazo","musculos":["Antebrazo"],"equipo":"Mancuernas","tipo":"Aislamiento","nivel":"Intermedio","descanso":45,"riesgo":"precaucion","nota":"Carga ligera, 15–20 repeticiones, rango completo y sin dolor en el codo.","frames":2},
+  {"id":"Seated_One-Arm_Dumbbell_Palms-Up_Wrist_Curl","nombre":"Curl de muñeca sentado a una mano, palmas arriba","en":"Seated One-Arm Dumbbell Palms-Up Wrist Curl","grupo":"Antebrazo","musculos":["Antebrazo"],"equipo":"Mancuernas","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"precaucion","nota":"Palmas arriba con carga ligera (la supinación mantenida carga el bíceps distal): empieza con 1–2 kg o barra vacía, 15–20 repeticiones.","frames":2},
+  {"id":"Seated_Palms-Down_Barbell_Wrist_Curl","nombre":"Curl de muñeca sentado con barra, palmas abajo","en":"Seated Palms-Down Barbell Wrist Curl","grupo":"Antebrazo","musculos":["Antebrazo"],"equipo":"Barra","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"precaucion","nota":"Carga ligera, 15–20 repeticiones, rango completo y sin dolor en el codo.","frames":2},
+  {"id":"Seated_Palm-Up_Barbell_Wrist_Curl","nombre":"Curl de muñeca sentado con barra, palmas arriba","en":"Seated Palm-Up Barbell Wrist Curl","grupo":"Antebrazo","musculos":["Antebrazo"],"equipo":"Barra","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"precaucion","nota":"Palmas arriba con carga ligera (la supinación mantenida carga el bíceps distal): empieza con 1–2 kg o barra vacía, 15–20 repeticiones.","frames":2},
+  {"id":"Seated_Dumbbell_Palms-Down_Wrist_Curl","nombre":"Curl de muñeca sentado con mancuerna, palmas abajo","en":"Seated Dumbbell Palms-Down Wrist Curl","grupo":"Antebrazo","musculos":["Antebrazo"],"equipo":"Mancuernas","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"precaucion","nota":"Carga ligera, 15–20 repeticiones, rango completo y sin dolor en el codo.","frames":2},
+  {"id":"Seated_Dumbbell_Palms-Up_Wrist_Curl","nombre":"Curl de muñeca sentado con mancuerna, palmas arriba","en":"Seated Dumbbell Palms-Up Wrist Curl","grupo":"Antebrazo","musculos":["Antebrazo"],"equipo":"Mancuernas","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"precaucion","nota":"Palmas arriba con carga ligera (la supinación mantenida carga el bíceps distal): empieza con 1–2 kg o barra vacía, 15–20 repeticiones.","frames":2},
+  {"id":"Seated_Two-Arm_Palms-Up_Low-Pulley_Wrist_Curl","nombre":"Curl de muñeca sentado en polea baja a dos manos, palmas arriba","en":"Seated Two-Arm Palms-Up Low-Pulley Wrist Curl","grupo":"Antebrazo","musculos":["Antebrazo"],"equipo":"Polea","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"precaucion","nota":"Palmas arriba con carga ligera (la supinación mantenida carga el bíceps distal): empieza con 1–2 kg o barra vacía, 15–20 repeticiones.","frames":2},
+  {"id":"Plate_Pinch","nombre":"Pellizco de disco","en":"Plate Pinch","grupo":"Antebrazo","musculos":["Antebrazo"],"equipo":"Otro / máquina específica","tipo":"Aislamiento","nivel":"Intermedio","descanso":45,"riesgo":"precaucion","nota":"Carga ligera, 15–20 repeticiones, rango completo y sin dolor en el codo.","frames":2},
+  {"id":"Dumbbell_Lying_Pronation","nombre":"Pronación con mancuerna, tumbado","en":"Dumbbell Lying Pronation","grupo":"Antebrazo","musculos":["Antebrazo"],"equipo":"Mancuernas","tipo":"Aislamiento","nivel":"Intermedio","descanso":45,"riesgo":"precaucion","nota":"Carga ligera, 15–20 repeticiones, rango completo y sin dolor en el codo.","frames":2},
+  {"id":"Wrist_Roller","nombre":"Rodillo de muñeca (wrist roller)","en":"Wrist Roller","grupo":"Antebrazo","musculos":["Antebrazo","Hombro"],"equipo":"Otro / máquina específica","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"precaucion","nota":"Mantiene los hombros a 90° de forma isométrica: carga mínima, o evítalo si el supraespinoso molesta.","frames":2},
+  {"id":"Wrist_Rotations_with_Straight_Bar","nombre":"Rotaciones de muñeca con barra recta","en":"Wrist Rotations with Straight Bar","grupo":"Antebrazo","musculos":["Antebrazo"],"equipo":"Barra","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"precaucion","nota":"Carga ligera, 15–20 repeticiones, rango completo y sin dolor en el codo.","frames":2},
+  {"id":"Leg_Extensions","nombre":"Extensión de cuádriceps","en":"Leg Extensions","grupo":"Cuádriceps","musculos":["Cuádriceps"],"equipo":"Máquina","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Single-Leg_Leg_Extension","nombre":"Extensión de cuádriceps a una pierna","en":"Single-Leg Leg Extension","grupo":"Cuádriceps","musculos":["Cuádriceps"],"equipo":"Máquina","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Hip_Flexion_with_Band","nombre":"Flexión de cadera con banda","en":"Hip Flexion with Band","grupo":"Cuádriceps","musculos":["Cuádriceps"],"equipo":"Banda elástica","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Trap_Bar_Deadlift","nombre":"Peso muerto con barra hexagonal","en":"Trap Bar Deadlift","grupo":"Cuádriceps","musculos":["Cuádriceps","Glúteos","Isquiotibiales"],"equipo":"Otro / máquina específica","tipo":"Compuesto","nivel":"Principiante","descanso":180,"riesgo":"libre","nota":"Agarre doble prono con straps; evita el agarre mixto (la palma hacia arriba en el brazo izquierdo carga la inserción distal del bíceps). Tren inferior sin restricciones.","frames":2},
+  {"id":"Leverage_Deadlift","nombre":"Peso muerto en máquina","en":"Leverage Deadlift","grupo":"Cuádriceps","musculos":["Cuádriceps","Glúteos","Isquiotibiales"],"equipo":"Máquina","tipo":"Compuesto","nivel":"Principiante","descanso":180,"riesgo":"libre","nota":"Agarre doble prono con straps; evita el agarre mixto (la palma hacia arriba en el brazo izquierdo carga la inserción distal del bíceps). Tren inferior sin restricciones.","frames":2},
+  {"id":"Cable_Deadlifts","nombre":"Peso muerto en polea","en":"Cable Deadlifts","grupo":"Cuádriceps","musculos":["Cuádriceps","Antebrazo","Glúteos","Isquiotibiales","Lumbar"],"equipo":"Polea","tipo":"Compuesto","nivel":"Principiante","descanso":180,"riesgo":"libre","nota":"Agarre doble prono con straps; evita el agarre mixto (la palma hacia arriba en el brazo izquierdo carga la inserción distal del bíceps). Tren inferior sin restricciones.","frames":2},
+  {"id":"Narrow_Stance_Leg_Press","nombre":"Prensa con pies juntos","en":"Narrow Stance Leg Press","grupo":"Cuádriceps","musculos":["Cuádriceps","Gemelos","Glúteos","Isquiotibiales"],"equipo":"Máquina","tipo":"Compuesto","nivel":"Intermedio","descanso":120,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Leg_Press","nombre":"Prensa de piernas","en":"Leg Press","grupo":"Cuádriceps","musculos":["Cuádriceps","Gemelos","Glúteos","Isquiotibiales"],"equipo":"Máquina","tipo":"Compuesto","nivel":"Principiante","descanso":120,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Smith_Machine_Leg_Press","nombre":"Prensa de piernas en Smith","en":"Smith Machine Leg Press","grupo":"Cuádriceps","musculos":["Cuádriceps","Gemelos","Glúteos","Isquiotibiales"],"equipo":"Máquina","tipo":"Compuesto","nivel":"Intermedio","descanso":120,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Jefferson_Squats","nombre":"Sentadilla Jefferson","en":"Jefferson Squats","grupo":"Cuádriceps","musculos":["Cuádriceps","Gemelos","Glúteos","Isquiotibiales","Lumbar","Trapecio"],"equipo":"Barra","tipo":"Compuesto","nivel":"Intermedio","descanso":150,"riesgo":"libre","nota":"Sin restricciones para tu lesión. Si la barra en la espalda tensa el hombro (rotación externa), usa barra con arnés, Smith, prensa o goblet.","frames":2},
+  {"id":"Barbell_Squat_To_A_Bench","nombre":"Sentadilla a banco con barra","en":"Barbell Squat To A Bench","grupo":"Cuádriceps","musculos":["Cuádriceps","Gemelos","Glúteos","Isquiotibiales","Lumbar"],"equipo":"Barra","tipo":"Compuesto","nivel":"Avanzado","descanso":150,"riesgo":"libre","nota":"Sin restricciones para tu lesión. Si la barra en la espalda tensa el hombro (rotación externa), usa barra con arnés, Smith, prensa o goblet.","frames":2},
+  {"id":"Dumbbell_Squat_To_A_Bench","nombre":"Sentadilla a banco con mancuerna","en":"Dumbbell Squat To A Bench","grupo":"Cuádriceps","musculos":["Cuádriceps","Gemelos","Glúteos","Isquiotibiales","Lumbar"],"equipo":"Mancuernas","tipo":"Compuesto","nivel":"Intermedio","descanso":120,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Box_Squat","nombre":"Sentadilla a cajón (box squat)","en":"Box Squat","grupo":"Cuádriceps","musculos":["Cuádriceps","Aductores","Gemelos","Glúteos","Isquiotibiales","Lumbar"],"equipo":"Barra","tipo":"Compuesto","nivel":"Intermedio","descanso":150,"riesgo":"libre","nota":"Sin restricciones para tu lesión. Si la barra en la espalda tensa el hombro (rotación externa), usa barra con arnés, Smith, prensa o goblet.","frames":2},
+  {"id":"Speed_Box_Squat","nombre":"Sentadilla a cajón rápida (speed box squat)","en":"Speed Box Squat","grupo":"Cuádriceps","musculos":["Cuádriceps","Gemelos","Glúteos","Isquiotibiales"],"equipo":"Barra","tipo":"Compuesto","nivel":"Intermedio","descanso":150,"riesgo":"libre","nota":"Sin restricciones para tu lesión. Si la barra en la espalda tensa el hombro (rotación externa), usa barra con arnés, Smith, prensa o goblet.","frames":2},
+  {"id":"One_Leg_Barbell_Squat","nombre":"Sentadilla a una pierna con barra","en":"One Leg Barbell Squat","grupo":"Cuádriceps","musculos":["Cuádriceps","Gemelos","Glúteos","Isquiotibiales"],"equipo":"Barra","tipo":"Compuesto","nivel":"Avanzado","descanso":150,"riesgo":"libre","nota":"Sin restricciones para tu lesión. Si la barra en la espalda tensa el hombro (rotación externa), usa barra con arnés, Smith, prensa o goblet.","frames":2},
+  {"id":"Single-Leg_High_Box_Squat","nombre":"Sentadilla a una pierna sobre cajón alto","en":"Single-Leg High Box Squat","grupo":"Cuádriceps","musculos":["Cuádriceps","Glúteos","Isquiotibiales"],"equipo":"Otro / máquina específica","tipo":"Compuesto","nivel":"Principiante","descanso":120,"riesgo":"libre","nota":"Sin restricciones para tu lesión. Si la barra en la espalda tensa el hombro (rotación externa), usa barra con arnés, Smith, prensa o goblet.","frames":2},
+  {"id":"Barbell_Squat","nombre":"Sentadilla con barra","en":"Barbell Squat","grupo":"Cuádriceps","musculos":["Cuádriceps","Gemelos","Glúteos","Isquiotibiales","Lumbar"],"equipo":"Barra","tipo":"Compuesto","nivel":"Principiante","descanso":150,"riesgo":"libre","nota":"Sin restricciones para tu lesión. Si la barra en la espalda tensa el hombro (rotación externa), usa barra con arnés, Smith, prensa o goblet.","frames":2},
+  {"id":"Wide_Stance_Barbell_Squat","nombre":"Sentadilla con barra, pies abiertos","en":"Wide Stance Barbell Squat","grupo":"Cuádriceps","musculos":["Cuádriceps","Gemelos","Glúteos","Isquiotibiales","Lumbar"],"equipo":"Barra","tipo":"Compuesto","nivel":"Intermedio","descanso":150,"riesgo":"libre","nota":"Sin restricciones para tu lesión. Si la barra en la espalda tensa el hombro (rotación externa), usa barra con arnés, Smith, prensa o goblet.","frames":2},
+  {"id":"Squat_with_Plate_Movers","nombre":"Sentadilla con discos (plate movers)","en":"Squat with Plate Movers","grupo":"Cuádriceps","musculos":["Cuádriceps","Abductores","Aductores","Gemelos","Glúteos","Isquiotibiales"],"equipo":"Barra","tipo":"Compuesto","nivel":"Intermedio","descanso":150,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Weighted_Squat","nombre":"Sentadilla con lastre","en":"Weighted Squat","grupo":"Cuádriceps","musculos":["Cuádriceps","Gemelos","Glúteos","Isquiotibiales"],"equipo":"Otro / máquina específica","tipo":"Compuesto","nivel":"Intermedio","descanso":120,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Dumbbell_Squat","nombre":"Sentadilla con mancuerna","en":"Dumbbell Squat","grupo":"Cuádriceps","musculos":["Cuádriceps","Gemelos","Glúteos","Isquiotibiales","Lumbar"],"equipo":"Mancuernas","tipo":"Compuesto","nivel":"Principiante","descanso":120,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Bodyweight_Squat","nombre":"Sentadilla con peso corporal","en":"Bodyweight Squat","grupo":"Cuádriceps","musculos":["Cuádriceps","Glúteos","Isquiotibiales"],"equipo":"Peso corporal","tipo":"Compuesto","nivel":"Principiante","descanso":120,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Narrow_Stance_Squats","nombre":"Sentadilla con pies juntos","en":"Narrow Stance Squats","grupo":"Cuádriceps","musculos":["Cuádriceps","Gemelos","Glúteos","Isquiotibiales","Lumbar"],"equipo":"Barra","tipo":"Compuesto","nivel":"Intermedio","descanso":150,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Freehand_Jump_Squat","nombre":"Sentadilla con salto sin carga","en":"Freehand Jump Squat","grupo":"Cuádriceps","musculos":["Cuádriceps","Gemelos","Glúteos","Isquiotibiales"],"equipo":"Peso corporal","tipo":"Compuesto","nivel":"Intermedio","descanso":120,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Weighted_Jump_Squat","nombre":"Sentadilla con salto y lastre","en":"Weighted Jump Squat","grupo":"Cuádriceps","musculos":["Cuádriceps","Gemelos","Glúteos","Isquiotibiales","Lumbar"],"equipo":"Barra","tipo":"Compuesto","nivel":"Intermedio","descanso":150,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Smith_Single-Leg_Split_Squat","nombre":"Sentadilla dividida a una pierna en Smith","en":"Smith Single-Leg Split Squat","grupo":"Cuádriceps","musculos":["Cuádriceps","Gemelos","Glúteos","Isquiotibiales"],"equipo":"Máquina","tipo":"Compuesto","nivel":"Principiante","descanso":120,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Split_Squat_with_Dumbbells","nombre":"Sentadilla dividida con mancuernas","en":"Split Squat with Dumbbells","grupo":"Cuádriceps","musculos":["Cuádriceps","Glúteos","Isquiotibiales"],"equipo":"Mancuernas","tipo":"Compuesto","nivel":"Principiante","descanso":120,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Suspended_Split_Squat","nombre":"Sentadilla dividida en suspensión","en":"Suspended Split Squat","grupo":"Cuádriceps","musculos":["Cuádriceps","Abductores","Aductores","Gemelos","Glúteos","Isquiotibiales"],"equipo":"Otro / máquina específica","tipo":"Compuesto","nivel":"Intermedio","descanso":120,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Smith_Machine_Squat","nombre":"Sentadilla en Smith","en":"Smith Machine Squat","grupo":"Cuádriceps","musculos":["Cuádriceps","Gemelos","Glúteos","Isquiotibiales","Lumbar"],"equipo":"Máquina","tipo":"Compuesto","nivel":"Principiante","descanso":120,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Chair_Squat","nombre":"Sentadilla en silla","en":"Chair Squat","grupo":"Cuádriceps","musculos":["Cuádriceps","Gemelos","Glúteos","Isquiotibiales"],"equipo":"Máquina","tipo":"Compuesto","nivel":"Principiante","descanso":120,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Front_Squat_Clean_Grip","nombre":"Sentadilla frontal (agarre clean)","en":"Front Squat (Clean Grip)","grupo":"Cuádriceps","musculos":["Cuádriceps","Abdominales","Glúteos","Isquiotibiales"],"equipo":"Barra","tipo":"Compuesto","nivel":"Intermedio","descanso":150,"riesgo":"libre","nota":"El agarre «clean» exige rotación externa del hombro y codo alto: usa agarre cruzado, straps, o cambia a goblet o prensa si molesta.","frames":2},
+  {"id":"Front_Barbell_Squat_To_A_Bench","nombre":"Sentadilla frontal a banco con barra","en":"Front Barbell Squat To A Bench","grupo":"Cuádriceps","musculos":["Cuádriceps","Gemelos","Glúteos","Isquiotibiales"],"equipo":"Barra","tipo":"Compuesto","nivel":"Avanzado","descanso":150,"riesgo":"libre","nota":"El agarre «clean» exige rotación externa del hombro y codo alto: usa agarre cruzado, straps, o cambia a goblet o prensa si molesta.","frames":2},
+  {"id":"Front_Barbell_Squat","nombre":"Sentadilla frontal con barra","en":"Front Barbell Squat","grupo":"Cuádriceps","musculos":["Cuádriceps","Gemelos","Glúteos","Isquiotibiales"],"equipo":"Barra","tipo":"Compuesto","nivel":"Avanzado","descanso":150,"riesgo":"libre","nota":"El agarre «clean» exige rotación externa del hombro y codo alto: usa agarre cruzado, straps, o cambia a goblet o prensa si molesta.","frames":2},
+  {"id":"Front_Squats_With_Two_Kettlebells","nombre":"Sentadilla frontal con dos kettlebells","en":"Front Squats With Two Kettlebells","grupo":"Cuádriceps","musculos":["Cuádriceps","Gemelos","Glúteos"],"equipo":"Kettlebell","tipo":"Compuesto","nivel":"Intermedio","descanso":120,"riesgo":"libre","nota":"El agarre «clean» exige rotación externa del hombro y codo alto: usa agarre cruzado, straps, o cambia a goblet o prensa si molesta.","frames":2},
+  {"id":"Goblet_Squat","nombre":"Sentadilla goblet","en":"Goblet Squat","grupo":"Cuádriceps","musculos":["Cuádriceps","Gemelos","Glúteos","Isquiotibiales","Hombro"],"equipo":"Kettlebell","tipo":"Compuesto","nivel":"Principiante","descanso":120,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Barbell_Hack_Squat","nombre":"Sentadilla hack con barra","en":"Barbell Hack Squat","grupo":"Cuádriceps","musculos":["Cuádriceps","Gemelos","Antebrazo","Isquiotibiales"],"equipo":"Barra","tipo":"Compuesto","nivel":"Intermedio","descanso":150,"riesgo":"libre","nota":"Sin restricciones para tu lesión. Si la barra en la espalda tensa el hombro (rotación externa), usa barra con arnés, Smith, prensa o goblet.","frames":2},
+  {"id":"Narrow_Stance_Hack_Squats","nombre":"Sentadilla hack con pies juntos","en":"Narrow Stance Hack Squats","grupo":"Cuádriceps","musculos":["Cuádriceps","Gemelos","Glúteos","Isquiotibiales"],"equipo":"Máquina","tipo":"Compuesto","nivel":"Intermedio","descanso":120,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Hack_Squat","nombre":"Sentadilla hack en máquina","en":"Hack Squat","grupo":"Cuádriceps","musculos":["Cuádriceps","Gemelos","Glúteos","Isquiotibiales"],"equipo":"Máquina","tipo":"Compuesto","nivel":"Principiante","descanso":120,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Barbell_Side_Split_Squat","nombre":"Sentadilla lateral dividida con barra","en":"Barbell Side Split Squat","grupo":"Cuádriceps","musculos":["Cuádriceps","Gemelos","Isquiotibiales","Lumbar"],"equipo":"Barra","tipo":"Compuesto","nivel":"Principiante","descanso":150,"riesgo":"libre","nota":"Sin restricciones para tu lesión. Si la barra en la espalda tensa el hombro (rotación externa), usa barra con arnés, Smith, prensa o goblet.","frames":2},
+  {"id":"Kettlebell_Pistol_Squat","nombre":"Sentadilla pistol con kettlebell","en":"Kettlebell Pistol Squat","grupo":"Cuádriceps","musculos":["Cuádriceps","Gemelos","Glúteos","Isquiotibiales","Hombro"],"equipo":"Kettlebell","tipo":"Compuesto","nivel":"Avanzado","descanso":120,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Smith_Machine_Pistol_Squat","nombre":"Sentadilla pistol en Smith","en":"Smith Machine Pistol Squat","grupo":"Cuádriceps","musculos":["Cuádriceps","Gemelos","Glúteos","Isquiotibiales"],"equipo":"Máquina","tipo":"Compuesto","nivel":"Intermedio","descanso":120,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Plie_Dumbbell_Squat","nombre":"Sentadilla plié con mancuerna","en":"Plie Dumbbell Squat","grupo":"Cuádriceps","musculos":["Cuádriceps","Abdominales","Gemelos","Glúteos","Isquiotibiales"],"equipo":"Mancuernas","tipo":"Compuesto","nivel":"Principiante","descanso":120,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Barbell_Full_Squat","nombre":"Sentadilla profunda con barra","en":"Barbell Full Squat","grupo":"Cuádriceps","musculos":["Cuádriceps","Gemelos","Glúteos","Isquiotibiales","Lumbar"],"equipo":"Barra","tipo":"Compuesto","nivel":"Intermedio","descanso":150,"riesgo":"libre","nota":"Sin restricciones para tu lesión. Si la barra en la espalda tensa el hombro (rotación externa), usa barra con arnés, Smith, prensa o goblet.","frames":2},
+  {"id":"Weighted_Sissy_Squat","nombre":"Sentadilla sissy con lastre","en":"Weighted Sissy Squat","grupo":"Cuádriceps","musculos":["Cuádriceps","Gemelos","Glúteos","Isquiotibiales"],"equipo":"Barra","tipo":"Compuesto","nivel":"Avanzado","descanso":150,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Lying_Machine_Squat","nombre":"Sentadilla tumbado en máquina","en":"Lying Machine Squat","grupo":"Cuádriceps","musculos":["Cuádriceps","Gemelos","Glúteos","Isquiotibiales"],"equipo":"Máquina","tipo":"Compuesto","nivel":"Intermedio","descanso":120,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Speed_Squats","nombre":"Sentadillas rápidas (speed squats)","en":"Speed Squats","grupo":"Cuádriceps","musculos":["Cuádriceps","Gemelos","Glúteos","Isquiotibiales","Lumbar"],"equipo":"Barra","tipo":"Compuesto","nivel":"Avanzado","descanso":150,"riesgo":"libre","nota":"Sin restricciones para tu lesión. Si la barra en la espalda tensa el hombro (rotación externa), usa barra con arnés, Smith, prensa o goblet.","frames":2},
+  {"id":"Barbell_Step_Ups","nombre":"Subidas al cajón con barra","en":"Barbell Step Ups","grupo":"Cuádriceps","musculos":["Cuádriceps","Gemelos","Glúteos","Isquiotibiales"],"equipo":"Barra","tipo":"Compuesto","nivel":"Intermedio","descanso":150,"riesgo":"libre","nota":"Sin restricciones para tu lesión. Si la barra en la espalda tensa el hombro (rotación externa), usa barra con arnés, Smith, prensa o goblet.","frames":2},
+  {"id":"Dumbbell_Step_Ups","nombre":"Subidas al cajón con mancuernas","en":"Dumbbell Step Ups","grupo":"Cuádriceps","musculos":["Cuádriceps","Gemelos","Glúteos","Isquiotibiales"],"equipo":"Mancuernas","tipo":"Compuesto","nivel":"Intermedio","descanso":120,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Elevated_Back_Lunge","nombre":"Zancada atrás con pie elevado","en":"Elevated Back Lunge","grupo":"Cuádriceps","musculos":["Cuádriceps","Glúteos","Isquiotibiales"],"equipo":"Barra","tipo":"Compuesto","nivel":"Intermedio","descanso":150,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Barbell_Lunge","nombre":"Zancada con barra","en":"Barbell Lunge","grupo":"Cuádriceps","musculos":["Cuádriceps","Gemelos","Glúteos","Isquiotibiales"],"equipo":"Barra","tipo":"Compuesto","nivel":"Intermedio","descanso":150,"riesgo":"libre","nota":"Sin restricciones para tu lesión. Si la barra en la espalda tensa el hombro (rotación externa), usa barra con arnés, Smith, prensa o goblet.","frames":2},
+  {"id":"Dumbbell_Rear_Lunge","nombre":"Zancada hacia atrás con mancuernas","en":"Dumbbell Rear Lunge","grupo":"Cuádriceps","musculos":["Cuádriceps","Gemelos","Glúteos","Isquiotibiales"],"equipo":"Mancuernas","tipo":"Compuesto","nivel":"Intermedio","descanso":120,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Barbell_Walking_Lunge","nombre":"Zancadas caminando con barra","en":"Barbell Walking Lunge","grupo":"Cuádriceps","musculos":["Cuádriceps","Gemelos","Glúteos","Isquiotibiales"],"equipo":"Barra","tipo":"Compuesto","nivel":"Principiante","descanso":150,"riesgo":"libre","nota":"Sin restricciones para tu lesión. Si la barra en la espalda tensa el hombro (rotación externa), usa barra con arnés, Smith, prensa o goblet.","frames":2},
+  {"id":"Bodyweight_Walking_Lunge","nombre":"Zancadas caminando con peso corporal","en":"Bodyweight Walking Lunge","grupo":"Cuádriceps","musculos":["Cuádriceps","Gemelos","Glúteos","Isquiotibiales"],"equipo":"Peso corporal","tipo":"Compuesto","nivel":"Principiante","descanso":120,"riesgo":"libre","nota":"Agarre neutro; carga por debajo de lo que tolera el agarre y el hombro.","frames":2},
+  {"id":"Dumbbell_Lunges","nombre":"Zancadas con mancuernas","en":"Dumbbell Lunges","grupo":"Cuádriceps","musculos":["Cuádriceps","Gemelos","Glúteos","Isquiotibiales"],"equipo":"Mancuernas","tipo":"Compuesto","nivel":"Principiante","descanso":120,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Band_Good_Morning","nombre":"Buenos días con banda","en":"Band Good Morning","grupo":"Isquiotibiales","musculos":["Isquiotibiales","Glúteos","Lumbar"],"equipo":"Banda elástica","tipo":"Compuesto","nivel":"Principiante","descanso":180,"riesgo":"libre","nota":"Agarre doble prono con straps; evita el agarre mixto (la palma hacia arriba en el brazo izquierdo carga la inserción distal del bíceps). Tren inferior sin restricciones.","frames":2},
+  {"id":"Band_Good_Morning_Pull_Through","nombre":"Buenos días con banda (pull-through)","en":"Band Good Morning (Pull Through)","grupo":"Isquiotibiales","musculos":["Isquiotibiales","Glúteos","Lumbar"],"equipo":"Banda elástica","tipo":"Compuesto","nivel":"Principiante","descanso":180,"riesgo":"libre","nota":"Agarre doble prono con straps; evita el agarre mixto (la palma hacia arriba en el brazo izquierdo carga la inserción distal del bíceps). Tren inferior sin restricciones.","frames":2},
+  {"id":"Good_Morning","nombre":"Buenos días con barra","en":"Good Morning","grupo":"Isquiotibiales","musculos":["Isquiotibiales","Abdominales","Glúteos","Lumbar"],"equipo":"Barra","tipo":"Compuesto","nivel":"Intermedio","descanso":180,"riesgo":"libre","nota":"Agarre doble prono con straps; evita el agarre mixto (la palma hacia arriba en el brazo izquierdo carga la inserción distal del bíceps). Tren inferior sin restricciones.","frames":2},
+  {"id":"Good_Morning_off_Pins","nombre":"Buenos días desde pines","en":"Good Morning off Pins","grupo":"Isquiotibiales","musculos":["Isquiotibiales","Abdominales","Glúteos","Lumbar"],"equipo":"Barra","tipo":"Compuesto","nivel":"Intermedio","descanso":180,"riesgo":"libre","nota":"Agarre doble prono con straps; evita el agarre mixto (la palma hacia arriba en el brazo izquierdo carga la inserción distal del bíceps). Tren inferior sin restricciones.","frames":2},
+  {"id":"Prone_Manual_Hamstring","nombre":"Curl de isquiotibiales manual (con compañero)","en":"Prone Manual Hamstring","grupo":"Isquiotibiales","musculos":["Isquiotibiales"],"equipo":"Peso corporal","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Ball_Leg_Curl","nombre":"Curl femoral con fitball","en":"Ball Leg Curl","grupo":"Isquiotibiales","musculos":["Isquiotibiales","Gemelos","Glúteos"],"equipo":"Fitball","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Standing_Leg_Curl","nombre":"Curl femoral de pie","en":"Standing Leg Curl","grupo":"Isquiotibiales","musculos":["Isquiotibiales"],"equipo":"Máquina","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Seated_Leg_Curl","nombre":"Curl femoral sentado","en":"Seated Leg Curl","grupo":"Isquiotibiales","musculos":["Isquiotibiales"],"equipo":"Máquina","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Seated_Band_Hamstring_Curl","nombre":"Curl femoral sentado con banda","en":"Seated Band Hamstring Curl","grupo":"Isquiotibiales","musculos":["Isquiotibiales"],"equipo":"Otro / máquina específica","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Lying_Leg_Curls","nombre":"Curl femoral tumbado","en":"Lying Leg Curls","grupo":"Isquiotibiales","musculos":["Isquiotibiales"],"equipo":"Máquina","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Platform_Hamstring_Slides","nombre":"Deslizamientos de isquiotibiales sobre plataforma","en":"Platform Hamstring Slides","grupo":"Isquiotibiales","musculos":["Isquiotibiales","Glúteos"],"equipo":"Otro / máquina específica","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Glute_Ham_Raise","nombre":"Glute-ham raise","en":"Glute Ham Raise","grupo":"Isquiotibiales","musculos":["Isquiotibiales","Gemelos","Glúteos"],"equipo":"Máquina","tipo":"Compuesto","nivel":"Intermedio","descanso":90,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Floor_Glute-Ham_Raise","nombre":"Glute-ham raise en suelo","en":"Floor Glute-Ham Raise","grupo":"Isquiotibiales","musculos":["Isquiotibiales","Gemelos","Glúteos"],"equipo":"Peso corporal","tipo":"Aislamiento","nivel":"Intermedio","descanso":60,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Natural_Glute_Ham_Raise","nombre":"Glute-ham raise natural","en":"Natural Glute Ham Raise","grupo":"Isquiotibiales","musculos":["Isquiotibiales","Gemelos","Glúteos","Lumbar"],"equipo":"Peso corporal","tipo":"Compuesto","nivel":"Intermedio","descanso":90,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Reverse_Hyperextension","nombre":"Hiperextensión inversa","en":"Reverse Hyperextension","grupo":"Isquiotibiales","musculos":["Isquiotibiales","Gemelos","Glúteos"],"equipo":"Máquina","tipo":"Aislamiento","nivel":"Intermedio","descanso":60,"riesgo":"libre","nota":"Brazos cruzados sobre el pecho; sube hasta alinear el cuerpo sin hiperextender la zona lumbar.","frames":2},
+  {"id":"Kettlebell_One-Legged_Deadlift","nombre":"Peso muerto a una pierna con kettlebell","en":"Kettlebell One-Legged Deadlift","grupo":"Isquiotibiales","musculos":["Isquiotibiales","Glúteos","Lumbar"],"equipo":"Kettlebell","tipo":"Compuesto","nivel":"Intermedio","descanso":180,"riesgo":"libre","nota":"Agarre doble prono con straps; evita el agarre mixto (la palma hacia arriba en el brazo izquierdo carga la inserción distal del bíceps). Tren inferior sin restricciones.","frames":2},
+  {"id":"Stiff-Legged_Barbell_Deadlift","nombre":"Peso muerto con piernas rígidas con barra","en":"Stiff-Legged Barbell Deadlift","grupo":"Isquiotibiales","musculos":["Isquiotibiales","Glúteos","Lumbar"],"equipo":"Barra","tipo":"Compuesto","nivel":"Intermedio","descanso":180,"riesgo":"libre","nota":"Agarre doble prono con straps; evita el agarre mixto (la palma hacia arriba en el brazo izquierdo carga la inserción distal del bíceps). Tren inferior sin restricciones.","frames":2},
+  {"id":"Stiff-Legged_Dumbbell_Deadlift","nombre":"Peso muerto con piernas rígidas con mancuernas","en":"Stiff-Legged Dumbbell Deadlift","grupo":"Isquiotibiales","musculos":["Isquiotibiales","Glúteos","Lumbar"],"equipo":"Mancuernas","tipo":"Compuesto","nivel":"Principiante","descanso":180,"riesgo":"libre","nota":"Agarre doble prono con straps; evita el agarre mixto (la palma hacia arriba en el brazo izquierdo carga la inserción distal del bíceps). Tren inferior sin restricciones.","frames":2},
+  {"id":"Smith_Machine_Stiff-Legged_Deadlift","nombre":"Peso muerto con piernas rígidas en Smith","en":"Smith Machine Stiff-Legged Deadlift","grupo":"Isquiotibiales","musculos":["Isquiotibiales","Glúteos","Lumbar"],"equipo":"Máquina","tipo":"Compuesto","nivel":"Principiante","descanso":180,"riesgo":"libre","nota":"Agarre doble prono con straps; evita el agarre mixto (la palma hacia arriba en el brazo izquierdo carga la inserción distal del bíceps). Tren inferior sin restricciones.","frames":2},
+  {"id":"Romanian_Deadlift","nombre":"Peso muerto rumano","en":"Romanian Deadlift","grupo":"Isquiotibiales","musculos":["Isquiotibiales","Gemelos","Glúteos","Lumbar"],"equipo":"Barra","tipo":"Compuesto","nivel":"Intermedio","descanso":180,"riesgo":"libre","nota":"Agarre doble prono con straps; evita el agarre mixto (la palma hacia arriba en el brazo izquierdo carga la inserción distal del bíceps). Tren inferior sin restricciones.","frames":2},
+  {"id":"Sumo_Deadlift","nombre":"Peso muerto sumo","en":"Sumo Deadlift","grupo":"Isquiotibiales","musculos":["Isquiotibiales","Aductores","Antebrazo","Glúteos","Lumbar","Espalda media","Cuádriceps","Trapecio"],"equipo":"Barra","tipo":"Compuesto","nivel":"Intermedio","descanso":180,"riesgo":"libre","nota":"Agarre doble prono con straps; evita el agarre mixto (la palma hacia arriba en el brazo izquierdo carga la inserción distal del bíceps). Tren inferior sin restricciones.","frames":2},
+  {"id":"One-Arm_Kettlebell_Swings","nombre":"Swing con kettlebell a una mano","en":"One-Arm Kettlebell Swings","grupo":"Isquiotibiales","musculos":["Isquiotibiales","Gemelos","Glúteos","Lumbar","Hombro"],"equipo":"Kettlebell","tipo":"Compuesto","nivel":"Intermedio","descanso":90,"riesgo":"libre","nota":"Agarre neutro; el impulso viene de la cadera, no de los brazos. Sin restricciones para tu lesión si no hay dolor al balancear.","frames":2},
+  {"id":"Lunge_Pass_Through","nombre":"Zancada con paso (pass-through)","en":"Lunge Pass Through","grupo":"Isquiotibiales","musculos":["Isquiotibiales","Gemelos","Glúteos","Cuádriceps"],"equipo":"Kettlebell","tipo":"Compuesto","nivel":"Intermedio","descanso":120,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Hip_Lift_with_Band","nombre":"Elevación de cadera con banda","en":"Hip Lift with Band","grupo":"Glúteos","musculos":["Glúteos","Gemelos","Isquiotibiales"],"equipo":"Banda elástica","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Leg_Lift","nombre":"Elevación de pierna (glúteo)","en":"Leg Lift","grupo":"Glúteos","musculos":["Glúteos","Isquiotibiales"],"equipo":"Peso corporal","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Barbell_Hip_Thrust","nombre":"Hip thrust con barra","en":"Barbell Hip Thrust","grupo":"Glúteos","musculos":["Glúteos","Gemelos","Isquiotibiales"],"equipo":"Barra","tipo":"Compuesto","nivel":"Intermedio","descanso":120,"riesgo":"libre","nota":"Sujeta la barra con agarre prono y almohadilla; el empuje sale de los glúteos, no de los brazos.","frames":2},
+  {"id":"Glute_Kickback","nombre":"Patada de glúteo","en":"Glute Kickback","grupo":"Glúteos","musculos":["Glúteos","Isquiotibiales"],"equipo":"Peso corporal","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"libre","nota":"Sin balanceo, carga ligera y pausa al extender; el hombro permanece quieto.","frames":2},
+  {"id":"One-Legged_Cable_Kickback","nombre":"Patada de glúteo en polea a una pierna","en":"One-Legged Cable Kickback","grupo":"Glúteos","musculos":["Glúteos","Isquiotibiales"],"equipo":"Polea","tipo":"Aislamiento","nivel":"Intermedio","descanso":60,"riesgo":"libre","nota":"Sin balanceo, carga ligera y pausa al extender; el hombro permanece quieto.","frames":2},
+  {"id":"Flutter_Kicks","nombre":"Patadas alternas (flutter kicks)","en":"Flutter Kicks","grupo":"Glúteos","musculos":["Glúteos","Isquiotibiales"],"equipo":"Peso corporal","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Barbell_Deadlift","nombre":"Peso muerto con barra","en":"Barbell Deadlift","grupo":"Glúteos","musculos":["Glúteos","Isquiotibiales","Cuádriceps","Gemelos","Antebrazo","Dorsal","Lumbar","Espalda media","Trapecio"],"equipo":"Barra","tipo":"Compuesto","nivel":"Intermedio","descanso":180,"riesgo":"libre","nota":"Agarre doble prono con straps; evita el agarre mixto (la palma hacia arriba en el brazo izquierdo carga la inserción distal del bíceps). Tren inferior sin restricciones.","frames":2},
+  {"id":"Physioball_Hip_Bridge","nombre":"Puente de cadera con fitball","en":"Physioball Hip Bridge","grupo":"Glúteos","musculos":["Glúteos","Isquiotibiales"],"equipo":"Fitball","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Butt_Lift_Bridge","nombre":"Puente de glúteo (butt lift)","en":"Butt Lift (Bridge)","grupo":"Glúteos","musculos":["Glúteos","Isquiotibiales"],"equipo":"Peso corporal","tipo":"Aislamiento","nivel":"Principiante","descanso":60,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Single_Leg_Glute_Bridge","nombre":"Puente de glúteo a una pierna","en":"Single Leg Glute Bridge","grupo":"Glúteos","musculos":["Glúteos","Isquiotibiales"],"equipo":"Peso corporal","tipo":"Aislamiento","nivel":"Principiante","descanso":120,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Barbell_Glute_Bridge","nombre":"Puente de glúteo con barra","en":"Barbell Glute Bridge","grupo":"Glúteos","musculos":["Glúteos","Gemelos","Isquiotibiales"],"equipo":"Barra","tipo":"Compuesto","nivel":"Intermedio","descanso":120,"riesgo":"libre","nota":"Sujeta la barra con agarre prono y almohadilla; el empuje sale de los glúteos, no de los brazos.","frames":2},
+  {"id":"Pull_Through","nombre":"Pull-through en polea","en":"Pull Through","grupo":"Glúteos","musculos":["Glúteos","Isquiotibiales","Lumbar"],"equipo":"Polea","tipo":"Compuesto","nivel":"Principiante","descanso":90,"riesgo":"libre","nota":"Agarre doble prono con straps; evita el agarre mixto (la palma hacia arriba en el brazo izquierdo carga la inserción distal del bíceps). Tren inferior sin restricciones.","frames":2},
+  {"id":"Kneeling_Squat","nombre":"Sentadilla de rodillas","en":"Kneeling Squat","grupo":"Glúteos","musculos":["Glúteos","Abdominales","Isquiotibiales","Lumbar"],"equipo":"Barra","tipo":"Compuesto","nivel":"Intermedio","descanso":150,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Step-up_with_Knee_Raise","nombre":"Subida al cajón con elevación de rodilla","en":"Step-up with Knee Raise","grupo":"Glúteos","musculos":["Glúteos","Isquiotibiales","Cuádriceps"],"equipo":"Peso corporal","tipo":"Compuesto","nivel":"Principiante","descanso":120,"riesgo":"libre","nota":"Sin restricciones para tu lesión (tren inferior completo). Técnica controlada y rango completo.","frames":2},
+  {"id":"Donkey_Calf_Raises","nombre":"Elevación de gemelos burro","en":"Donkey Calf Raises","grupo":"Gemelos","musculos":["Gemelos"],"equipo":"Otro / máquina específica","tipo":"Aislamiento","nivel":"Intermedio","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión. Pausa de 1–2 s abajo (estiramiento completo) y sube controlado.","frames":2},
+  {"id":"Standing_Calf_Raises","nombre":"Elevación de gemelos de pie","en":"Standing Calf Raises","grupo":"Gemelos","musculos":["Gemelos"],"equipo":"Máquina","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión. Pausa de 1–2 s abajo (estiramiento completo) y sube controlado.","frames":2},
+  {"id":"Rocking_Standing_Calf_Raise","nombre":"Elevación de gemelos de pie con balanceo","en":"Rocking Standing Calf Raise","grupo":"Gemelos","musculos":["Gemelos"],"equipo":"Barra","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión. Pausa de 1–2 s abajo (estiramiento completo) y sube controlado.","frames":2},
+  {"id":"Standing_Barbell_Calf_Raise","nombre":"Elevación de gemelos de pie con barra","en":"Standing Barbell Calf Raise","grupo":"Gemelos","musculos":["Gemelos"],"equipo":"Barra","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión. Pausa de 1–2 s abajo (estiramiento completo) y sube controlado.","frames":2},
+  {"id":"Standing_Dumbbell_Calf_Raise","nombre":"Elevación de gemelos de pie con mancuernas","en":"Standing Dumbbell Calf Raise","grupo":"Gemelos","musculos":["Gemelos"],"equipo":"Mancuernas","tipo":"Aislamiento","nivel":"Intermedio","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión. Pausa de 1–2 s abajo (estiramiento completo) y sube controlado.","frames":2},
+  {"id":"Smith_Machine_Calf_Raise","nombre":"Elevación de gemelos en Smith","en":"Smith Machine Calf Raise","grupo":"Gemelos","musculos":["Gemelos"],"equipo":"Máquina","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión. Pausa de 1–2 s abajo (estiramiento completo) y sube controlado.","frames":2},
+  {"id":"Smith_Machine_Reverse_Calf_Raises","nombre":"Elevación de gemelos inversa en Smith","en":"Smith Machine Reverse Calf Raises","grupo":"Gemelos","musculos":["Gemelos"],"equipo":"Máquina","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión. Pausa de 1–2 s abajo (estiramiento completo) y sube controlado.","frames":2},
+  {"id":"Seated_Calf_Raise","nombre":"Elevación de gemelos sentado","en":"Seated Calf Raise","grupo":"Gemelos","musculos":["Gemelos"],"equipo":"Máquina","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión. Pausa de 1–2 s abajo (estiramiento completo) y sube controlado.","frames":2},
+  {"id":"Dumbbell_Seated_One-Leg_Calf_Raise","nombre":"Elevación de gemelos sentado a una pierna con mancuerna","en":"Dumbbell Seated One-Leg Calf Raise","grupo":"Gemelos","musculos":["Gemelos"],"equipo":"Mancuernas","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión. Pausa de 1–2 s abajo (estiramiento completo) y sube controlado.","frames":2},
+  {"id":"Barbell_Seated_Calf_Raise","nombre":"Elevación de gemelos sentado con barra","en":"Barbell Seated Calf Raise","grupo":"Gemelos","musculos":["Gemelos"],"equipo":"Barra","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión. Pausa de 1–2 s abajo (estiramiento completo) y sube controlado.","frames":2},
+  {"id":"Calf_Raise_On_A_Dumbbell","nombre":"Elevación de gemelos sobre mancuerna","en":"Calf Raise On A Dumbbell","grupo":"Gemelos","musculos":["Gemelos"],"equipo":"Mancuernas","tipo":"Aislamiento","nivel":"Intermedio","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión. Pausa de 1–2 s abajo (estiramiento completo) y sube controlado.","frames":2},
+  {"id":"Calf_Press","nombre":"Press de gemelos","en":"Calf Press","grupo":"Gemelos","musculos":["Gemelos"],"equipo":"Máquina","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión. Pausa de 1–2 s abajo (estiramiento completo) y sube controlado.","frames":2},
+  {"id":"Calf_Press_On_The_Leg_Press_Machine","nombre":"Press de gemelos en prensa","en":"Calf Press On The Leg Press Machine","grupo":"Gemelos","musculos":["Gemelos"],"equipo":"Máquina","tipo":"Aislamiento","nivel":"Principiante","descanso":120,"riesgo":"libre","nota":"Sin restricciones para tu lesión. Pausa de 1–2 s abajo (estiramiento completo) y sube controlado.","frames":2},
+  {"id":"Sit-Up","nombre":"Abdominal (sit-up)","en":"Sit-Up","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Peso corporal","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión: lumbar pegada al suelo/banco, sin tirar del cuello y sin colgarte de barras.","frames":2},
+  {"id":"Janda_Sit-Up","nombre":"Abdominal Janda","en":"Janda Sit-Up","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Peso corporal","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión: lumbar pegada al suelo/banco, sin tirar del cuello y sin colgarte de barras.","frames":2},
+  {"id":"Press_Sit-Up","nombre":"Abdominal con press","en":"Press Sit-Up","grupo":"Abdominales","musculos":["Abdominales","Pecho","Hombro","Tríceps"],"equipo":"Barra","tipo":"Compuesto","nivel":"Avanzado","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión: lumbar pegada al suelo/banco, sin tirar del cuello y sin colgarte de barras.","frames":2},
+  {"id":"Jackknife_Sit-Up","nombre":"Abdominal en V (jackknife)","en":"Jackknife Sit-Up","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Peso corporal","tipo":"Compuesto","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Apoya en antebrazos con hombros sobre codos; si molesta el hombro izquierdo, hazlo con las manos sobre un banco o cambia a dead bug.","frames":2},
+  {"id":"Frog_Sit-Ups","nombre":"Abdominal en rana","en":"Frog Sit-Ups","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Peso corporal","tipo":"Aislamiento","nivel":"Intermedio","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión: lumbar pegada al suelo/banco, sin tirar del cuello y sin colgarte de barras.","frames":2},
+  {"id":"3_4_Sit-Up","nombre":"Abdominal ¾ (sit-up)","en":"3/4 Sit-Up","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Peso corporal","tipo":"Compuesto","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión: lumbar pegada al suelo/banco, sin tirar del cuello y sin colgarte de barras.","frames":2},
+  {"id":"Air_Bike","nombre":"Bicicleta de aire (air bike)","en":"Air Bike","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Peso corporal","tipo":"Compuesto","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión: lumbar pegada al suelo/banco, sin tirar del cuello y sin colgarte de barras.","frames":2},
+  {"id":"Elbow_to_Knee","nombre":"Codo a rodilla","en":"Elbow to Knee","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Peso corporal","tipo":"Compuesto","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión: lumbar pegada al suelo/banco, sin tirar del cuello y sin colgarte de barras.","frames":2},
+  {"id":"Crunches","nombre":"Crunch abdominal","en":"Crunches","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Peso corporal","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión: lumbar pegada al suelo/banco, sin tirar del cuello y sin colgarte de barras.","frames":2},
+  {"id":"Rope_Crunch","nombre":"Crunch con cuerda","en":"Rope Crunch","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Polea","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"precaucion","nota":"Cuerda cerca de la cabeza y flexiona el tronco, no tires con los brazos. Si molesta el hombro, sustituye por crunch en suelo.","frames":2},
+  {"id":"Standing_Rope_Crunch","nombre":"Crunch con cuerda de pie","en":"Standing Rope Crunch","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Polea","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"precaucion","nota":"Cuerda cerca de la cabeza y flexiona el tronco, no tires con los brazos. Si molesta el hombro, sustituye por crunch en suelo.","frames":2},
+  {"id":"Weighted_Crunches","nombre":"Crunch con lastre","en":"Weighted Crunches","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Balón medicinal","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión: lumbar pegada al suelo/banco, sin tirar del cuello y sin colgarte de barras.","frames":2},
+  {"id":"Crunch_-_Legs_On_Exercise_Ball","nombre":"Crunch con piernas sobre fitball","en":"Crunch - Legs On Exercise Ball","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Fitball","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión: lumbar pegada al suelo/banco, sin tirar del cuello y sin colgarte de barras.","frames":2},
+  {"id":"Cross-Body_Crunch","nombre":"Crunch cruzado","en":"Cross-Body Crunch","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Peso corporal","tipo":"Compuesto","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión: lumbar pegada al suelo/banco, sin tirar del cuello y sin colgarte de barras.","frames":2},
+  {"id":"Decline_Crunch","nombre":"Crunch declinado","en":"Decline Crunch","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Peso corporal","tipo":"Aislamiento","nivel":"Intermedio","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión: lumbar pegada al suelo/banco, sin tirar del cuello y sin colgarte de barras.","frames":2},
+  {"id":"Exercise_Ball_Crunch","nombre":"Crunch en fitball","en":"Exercise Ball Crunch","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Fitball","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión: lumbar pegada al suelo/banco, sin tirar del cuello y sin colgarte de barras.","frames":2},
+  {"id":"Ab_Crunch_Machine","nombre":"Crunch en máquina de abdominales","en":"Ab Crunch Machine","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Máquina","tipo":"Aislamiento","nivel":"Intermedio","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión: lumbar pegada al suelo/banco, sin tirar del cuello y sin colgarte de barras.","frames":2},
+  {"id":"Cable_Crunch","nombre":"Crunch en polea","en":"Cable Crunch","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Polea","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"precaucion","nota":"Cuerda cerca de la cabeza y flexiona el tronco, no tires con los brazos. Si molesta el hombro, sustituye por crunch en suelo.","frames":2},
+  {"id":"Bosu_Ball_Cable_Crunch_With_Side_Bends","nombre":"Crunch en polea con flexión lateral sobre Bosu","en":"Bosu Ball Cable Crunch With Side Bends","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Polea","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"precaucion","nota":"Cuerda cerca de la cabeza y flexiona el tronco, no tires con los brazos. Si molesta el hombro, sustituye por crunch en suelo.","frames":2},
+  {"id":"Kneeling_Cable_Crunch_With_Alternating_Oblique_Twists","nombre":"Crunch en polea de rodillas con giros oblicuos","en":"Kneeling Cable Crunch With Alternating Oblique Twists","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Polea","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"precaucion","nota":"Cuerda cerca de la cabeza y flexiona el tronco, no tires con los brazos. Si molesta el hombro, sustituye por crunch en suelo.","frames":2},
+  {"id":"Tuck_Crunch","nombre":"Crunch en tuck","en":"Tuck Crunch","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Peso corporal","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión: lumbar pegada al suelo/banco, sin tirar del cuello y sin colgarte de barras.","frames":2},
+  {"id":"Reverse_Crunch","nombre":"Crunch inverso","en":"Reverse Crunch","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Peso corporal","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión: lumbar pegada al suelo/banco, sin tirar del cuello y sin colgarte de barras.","frames":2},
+  {"id":"Decline_Reverse_Crunch","nombre":"Crunch inverso declinado","en":"Decline Reverse Crunch","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Peso corporal","tipo":"Compuesto","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión: lumbar pegada al suelo/banco, sin tirar del cuello y sin colgarte de barras.","frames":2},
+  {"id":"Cable_Reverse_Crunch","nombre":"Crunch inverso en polea","en":"Cable Reverse Crunch","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Polea","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"precaucion","nota":"Cuerda cerca de la cabeza y flexiona el tronco, no tires con los brazos. Si molesta el hombro, sustituye por crunch en suelo.","frames":2},
+  {"id":"Suspended_Reverse_Crunch","nombre":"Crunch inverso en suspensión","en":"Suspended Reverse Crunch","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Otro / máquina específica","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión: lumbar pegada al suelo/banco, sin tirar del cuello y sin colgarte de barras.","frames":2},
+  {"id":"Oblique_Crunches","nombre":"Crunch oblicuo","en":"Oblique Crunches","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Peso corporal","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión: lumbar pegada al suelo/banco, sin tirar del cuello y sin colgarte de barras.","frames":2},
+  {"id":"Decline_Oblique_Crunch","nombre":"Crunch oblicuo declinado","en":"Decline Oblique Crunch","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Peso corporal","tipo":"Compuesto","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión: lumbar pegada al suelo/banco, sin tirar del cuello y sin colgarte de barras.","frames":2},
+  {"id":"Oblique_Crunches_-_On_The_Floor","nombre":"Crunch oblicuo en el suelo","en":"Oblique Crunches - On The Floor","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Peso corporal","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión: lumbar pegada al suelo/banco, sin tirar del cuello y sin colgarte de barras.","frames":2},
+  {"id":"Cable_Seated_Crunch","nombre":"Crunch sentado en polea","en":"Cable Seated Crunch","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Polea","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"precaucion","nota":"Cuerda cerca de la cabeza y flexiona el tronco, no tires con los brazos. Si molesta el hombro, sustituye por crunch en suelo.","frames":2},
+  {"id":"Dead_Bug","nombre":"Dead bug","en":"Dead Bug","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Peso corporal","tipo":"Compuesto","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión: lumbar pegada al suelo/banco, sin tirar del cuello y sin colgarte de barras.","frames":2},
+  {"id":"Bent-Knee_Hip_Raise","nombre":"Elevación de cadera con rodillas flexionadas","en":"Bent-Knee Hip Raise","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Peso corporal","tipo":"Compuesto","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión: lumbar pegada al suelo/banco, sin tirar del cuello y sin colgarte de barras.","frames":2},
+  {"id":"Smith_Machine_Hip_Raise","nombre":"Elevación de cadera en Smith","en":"Smith Machine Hip Raise","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Máquina","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión: lumbar pegada al suelo/banco, sin tirar del cuello y sin colgarte de barras.","frames":2},
+  {"id":"Butt-Ups","nombre":"Elevación de pelvis en suelo (butt-ups)","en":"Butt-Ups","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Peso corporal","tipo":"Compuesto","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión: lumbar pegada al suelo/banco, sin tirar del cuello y sin colgarte de barras.","frames":2},
+  {"id":"Flat_Bench_Lying_Leg_Raise","nombre":"Elevación de piernas en banco plano","en":"Flat Bench Lying Leg Raise","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Peso corporal","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión: lumbar pegada al suelo/banco, sin tirar del cuello y sin colgarte de barras.","frames":2},
+  {"id":"Standing_Cable_Lift","nombre":"Elevación en polea de pie (cable lift)","en":"Standing Cable Lift","grupo":"Abdominales","musculos":["Abdominales","Hombro"],"equipo":"Polea","tipo":"Compuesto","nivel":"Principiante","descanso":45,"riesgo":"precaucion","nota":"Trayectoria solo hasta la altura del hombro; evita terminar con el brazo por encima de la cabeza.","frames":2},
+  {"id":"Weighted_Ball_Side_Bend","nombre":"Flexión lateral con balón lastrado","en":"Weighted Ball Side Bend","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Fitball","tipo":"Aislamiento","nivel":"Intermedio","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión: lumbar pegada al suelo/banco, sin tirar del cuello y sin colgarte de barras.","frames":2},
+  {"id":"Barbell_Side_Bend","nombre":"Flexión lateral de tronco con barra","en":"Barbell Side Bend","grupo":"Abdominales","musculos":["Abdominales","Lumbar"],"equipo":"Barra","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión: lumbar pegada al suelo/banco, sin tirar del cuello y sin colgarte de barras.","frames":2},
+  {"id":"Dumbbell_Side_Bend","nombre":"Flexión lateral de tronco con mancuerna","en":"Dumbbell Side Bend","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Mancuernas","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión: lumbar pegada al suelo/banco, sin tirar del cuello y sin colgarte de barras.","frames":2},
+  {"id":"One-Arm_High-Pulley_Cable_Side_Bends","nombre":"Flexión lateral en polea alta a una mano","en":"One-Arm High-Pulley Cable Side Bends","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Polea","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"precaucion","nota":"Cuerda cerca de la cabeza y flexiona el tronco, no tires con los brazos. Si molesta el hombro, sustituye por crunch en suelo.","frames":2},
+  {"id":"Plate_Twist","nombre":"Giro con disco","en":"Plate Twist","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Otro / máquina específica","tipo":"Compuesto","nivel":"Intermedio","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión: lumbar pegada al suelo/banco, sin tirar del cuello y sin colgarte de barras.","frames":2},
+  {"id":"Seated_Barbell_Twist","nombre":"Giro sentado con barra","en":"Seated Barbell Twist","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Barra","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión: lumbar pegada al suelo/banco, sin tirar del cuello y sin colgarte de barras.","frames":2},
+  {"id":"Russian_Twist","nombre":"Giros rusos","en":"Russian Twist","grupo":"Abdominales","musculos":["Abdominales","Lumbar"],"equipo":"Peso corporal","tipo":"Compuesto","nivel":"Intermedio","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión: lumbar pegada al suelo/banco, sin tirar del cuello y sin colgarte de barras.","frames":2},
+  {"id":"Cable_Russian_Twists","nombre":"Giros rusos en polea","en":"Cable Russian Twists","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Polea","tipo":"Compuesto","nivel":"Principiante","descanso":45,"riesgo":"precaucion","nota":"Cuerda cerca de la cabeza y flexiona el tronco, no tires con los brazos. Si molesta el hombro, sustituye por crunch en suelo.","frames":2},
+  {"id":"Side_Jackknife","nombre":"Jackknife lateral","en":"Side Jackknife","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Peso corporal","tipo":"Compuesto","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Apoya en antebrazos con hombros sobre codos; si molesta el hombro izquierdo, hazlo con las manos sobre un banco o cambia a dead bug.","frames":2},
+  {"id":"Standing_Cable_Wood_Chop","nombre":"Leñador en polea (wood chop)","en":"Standing Cable Wood Chop","grupo":"Abdominales","musculos":["Abdominales","Hombro"],"equipo":"Polea","tipo":"Compuesto","nivel":"Principiante","descanso":45,"riesgo":"precaucion","nota":"Trayectoria solo hasta la altura del hombro; evita terminar con el brazo por encima de la cabeza.","frames":2},
+  {"id":"Plank","nombre":"Plancha","en":"Plank","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Peso corporal","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"precaucion","nota":"Apoya en antebrazos con hombros sobre codos; si molesta el hombro izquierdo, hazlo con las manos sobre un banco o cambia a dead bug.","frames":2},
+  {"id":"Pallof_Press","nombre":"Press Pallof","en":"Pallof Press","grupo":"Abdominales","musculos":["Abdominales","Pecho","Hombro","Tríceps"],"equipo":"Polea","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Brazos por delante del pecho, carga ligera; resiste la rotación sin elevar los brazos.","frames":2},
+  {"id":"Pallof_Press_With_Rotation","nombre":"Press Pallof con rotación","en":"Pallof Press With Rotation","grupo":"Abdominales","musculos":["Abdominales","Pecho","Hombro","Tríceps"],"equipo":"Polea","tipo":"Compuesto","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Brazos por delante del pecho, carga ligera; resiste la rotación sin elevar los brazos.","frames":2},
+  {"id":"Side_Bridge","nombre":"Puente lateral","en":"Side Bridge","grupo":"Abdominales","musculos":["Abdominales","Hombro"],"equipo":"Peso corporal","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Apoya en antebrazos con hombros sobre codos; si molesta el hombro izquierdo, hazlo con las manos sobre un banco o cambia a dead bug.","frames":2},
+  {"id":"Leg_Pull-In","nombre":"Recogida de piernas (leg pull-in)","en":"Leg Pull-In","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Peso corporal","tipo":"Compuesto","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión: lumbar pegada al suelo/banco, sin tirar del cuello y sin colgarte de barras.","frames":2},
+  {"id":"Flat_Bench_Leg_Pull-In","nombre":"Recogida de piernas en banco plano","en":"Flat Bench Leg Pull-In","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Peso corporal","tipo":"Compuesto","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión: lumbar pegada al suelo/banco, sin tirar del cuello y sin colgarte de barras.","frames":2},
+  {"id":"Exercise_Ball_Pull-In","nombre":"Recogida de piernas en fitball","en":"Exercise Ball Pull-In","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Fitball","tipo":"Compuesto","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión: lumbar pegada al suelo/banco, sin tirar del cuello y sin colgarte de barras.","frames":2},
+  {"id":"Seated_Leg_Tucks","nombre":"Recogida de piernas sentado (leg tucks)","en":"Seated Leg Tucks","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Peso corporal","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión: lumbar pegada al suelo/banco, sin tirar del cuello y sin colgarte de barras.","frames":2},
+  {"id":"Seated_Flat_Bench_Leg_Pull-In","nombre":"Recogida de piernas sentado en banco plano","en":"Seated Flat Bench Leg Pull-In","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Peso corporal","tipo":"Compuesto","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión: lumbar pegada al suelo/banco, sin tirar del cuello y sin colgarte de barras.","frames":2},
+  {"id":"Alternate_Heel_Touchers","nombre":"Toques alternos de talón","en":"Alternate Heel Touchers","grupo":"Abdominales","musculos":["Abdominales"],"equipo":"Peso corporal","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión: lumbar pegada al suelo/banco, sin tirar del cuello y sin colgarte de barras.","frames":2},
+  {"id":"Thigh_Abductor","nombre":"Abductores en máquina","en":"Thigh Abductor","grupo":"Cadera","musculos":["Abductores","Glúteos"],"equipo":"Máquina","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión. Movimiento controlado, sin balanceo.","frames":2},
+  {"id":"Band_Hip_Adductions","nombre":"Aducción de cadera con banda","en":"Band Hip Adductions","grupo":"Cadera","musculos":["Aductores"],"equipo":"Banda elástica","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión. Movimiento controlado, sin balanceo.","frames":2},
+  {"id":"Cable_Hip_Adduction","nombre":"Aducción de cadera en polea","en":"Cable Hip Adduction","grupo":"Cadera","musculos":["Aductores"],"equipo":"Polea","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión. Movimiento controlado, sin balanceo.","frames":2},
+  {"id":"Thigh_Adductor","nombre":"Aductores en máquina","en":"Thigh Adductor","grupo":"Cadera","musculos":["Aductores","Glúteos","Isquiotibiales"],"equipo":"Máquina","tipo":"Aislamiento","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión. Movimiento controlado, sin balanceo.","frames":2},
+  {"id":"Monster_Walk","nombre":"Monster walk (paso lateral con banda)","en":"Monster Walk","grupo":"Cadera","musculos":["Abductores"],"equipo":"Banda elástica","tipo":"Compuesto","nivel":"Principiante","descanso":45,"riesgo":"libre","nota":"Sin restricciones para tu lesión. Movimiento controlado, sin balanceo.","frames":2}
+];
+
+/* ================= HELPERS ================= */
+const IMG_BASE = 'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/';
+
+/* Icono de respaldo (mancuerna) si falla la red */
+const ICONO_RESPALDO = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 80"><rect width="120" height="80" rx="14" fill="#161c30"/>' +
+  '<g fill="none" stroke="#f5b82e" stroke-width="6" stroke-linecap="round"><path d="M30 28v24M90 28v24M18 34v12M102 34v12M30 40h60"/></g></svg>');
+
+function urlsEjercicio(ex) {
+  const n = Math.max(1, ex.frames || 2);
+  const out = [];
+  for (let i = 0; i < Math.min(n, 2); i++) out.push(IMG_BASE + encodeURIComponent(ex.id) + '/' + i + '.jpg');
+  return out;
+}
+
+/* Alterna los dos fotogramas del ejercicio. Devuelve una función para detenerlo. */
+function animarEjercicio(img, ex, opts) {
+  const ms = (opts && opts.intervalo) || 800;
+  const urls = urlsEjercicio(ex);
+  let i = 0, fallo = false, t = null;
+  img.alt = ex.nombre; img.loading = 'lazy'; img.decoding = 'async';
+  img.onerror = function () { fallo = true; clearInterval(t); img.onerror = null; img.src = ICONO_RESPALDO; };
+  img.src = urls[0];
+  if (urls.length > 1) {
+    t = setInterval(function () { if (fallo) return clearInterval(t); i = (i + 1) % urls.length; img.src = urls[i]; }, ms);
+  }
+  return function () { clearInterval(t); };
+}
+
+const _norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+function buscarAlimentos(texto, filtros) {
+  const q = _norm(texto).split(/\s+/).filter(Boolean), f = filtros || {};
+  return ALIMENTOS.filter(function (a) {
+    if (f.tienda && a.tienda !== f.tienda) return false;
+    if (f.categoria && a.categoria !== f.categoria) return false;
+    if (f.tag && a.tags.indexOf(f.tag) < 0) return false;
+    const hay = _norm(a.nombre + ' ' + a.categoria + ' ' + a.tags.join(' '));
+    return q.every(function (w) { return hay.indexOf(w) >= 0; });
+  });
+}
+
+function buscarEjercicios(texto, filtros) {
+  const q = _norm(texto).split(/\s+/).filter(Boolean), f = filtros || {};
+  return EJERCICIOS.filter(function (e) {
+    if (f.grupo && e.grupo !== f.grupo) return false;
+    if (f.equipo && e.equipo !== f.equipo) return false;
+    if (f.riesgo && e.riesgo !== f.riesgo) return false;
+    const hay = _norm(e.nombre + ' ' + e.en + ' ' + e.grupo + ' ' + e.musculos.join(' ') + ' ' + e.equipo);
+    return q.every(function (w) { return hay.indexOf(w) >= 0; });
+  });
+}
+
+/* Macros y coste de una cantidad. cantidad: g/ml, o nº de piezas si unidad === 'ud'. */
+function macrosDe(alimento, cantidad) {
+  const gramos = alimento.unidad === 'ud' ? cantidad * alimento.gUd : cantidad;
+  const k = gramos / 100;
+  const r1 = (n) => Math.round(n * 10) / 10;
+  return { gramos: Math.round(gramos * 10) / 10, kcal: Math.round(alimento.kcal * k), p: r1(alimento.p * k), c: r1(alimento.c * k), g: r1(alimento.g * k) };
+}
+function costeDe(alimento, cantidad) {
+  const base = alimento.unidad === 'ud' ? cantidad : cantidad / 1000; // kg, l o ud
+  return Math.round(alimento.precio * base * 100) / 100;
+}
+
+const byId = (arr) => arr.reduce(function (m, x) { m[x.id] = x; return m; }, {});
+const ALIMENTOS_POR_ID = byId(ALIMENTOS), EJERCICIOS_POR_ID = byId(EJERCICIOS);
+
+global.GABYFIT_CATALOG = {
+  version: CATALOG_VERSION,
+  ALIMENTOS: ALIMENTOS, EJERCICIOS: EJERCICIOS,
+  ALIMENTOS_POR_ID: ALIMENTOS_POR_ID, EJERCICIOS_POR_ID: EJERCICIOS_POR_ID,
+  GRUPOS: GRUPOS, CATEGORIAS_ALIMENTO: CATEGORIAS_ALIMENTO,
+  TIENDAS: ['Mercadona', 'Hiperber', 'Prozis'],
+  RESTRICCIONES: RESTRICCIONES, PATRONES_BLOQUEADOS: PATRONES_BLOQUEADOS,
+  ICONO_RESPALDO: ICONO_RESPALDO,
+  esEjercicioSeguro: esEjercicioSeguro, urlsEjercicio: urlsEjercicio, animarEjercicio: animarEjercicio,
+  buscarAlimentos: buscarAlimentos, buscarEjercicios: buscarEjercicios, macrosDe: macrosDe, costeDe: costeDe
 };
+})(typeof self !== 'undefined' ? self : window);
